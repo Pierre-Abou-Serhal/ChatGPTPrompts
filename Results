@@ -1,1 +1,65 @@
-https://excalidraw.com/#room=81c0eec6c1b226d802be,JMjbm6Fsml_mGJCnZx4f-w
+These commands use your normal gpg keyring. Deleting keys can't be undone, so step 1 backs the keyring up first.
+
+**0. Check which gpg you're using** (Gpg4win and Git's gpg keep separate keyrings)
+
+```powershell
+where.exe gpg; gpgconf --list-dirs homedir
+```
+
+**1. Back up the current keyring**
+
+```powershell
+Copy-Item -Recurse (gpgconf --list-dirs homedir) "$env:USERPROFILE\gnupg-backup-$(Get-Date -Format yyyyMMdd-HHmmss)"
+```
+
+**2. Delete every key currently in gpg** (public and secret)
+
+```powershell
+$lines = @(gpg --with-colons --list-keys); $fprs = for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -like 'pub:*') { ($lines[$i + 1] -split ':')[9] } }; foreach ($f in $fprs) { gpg --batch --yes --delete-secret-and-public-keys $f }
+```
+
+Check that it's empty. Both commands should print nothing:
+
+```powershell
+gpg --list-keys; gpg --list-secret-keys
+```
+
+**3. Import your SGBL private key**
+
+```powershell
+gpg --import "C:\path\to\SGBL_PRIVATE.asc"
+```
+
+**4. Import your SGBL public key**
+
+```powershell
+gpg --import "C:\path\to\SGBL_PUBLIC.asc"
+```
+
+**5. Import ALFA's public key**
+
+```powershell
+gpg --import "C:\path\to\alfa_public_key.asc"
+```
+
+Check: you should see 2 public keys (SGBL and ALFA) and 1 secret key (SGBL).
+
+```powershell
+gpg --list-keys; gpg --list-secret-keys
+```
+
+**6. Decrypt with your private key and verify ALFA's signature** (one command)
+
+```powershell
+gpg --trust-model always --output "C:\path\to\file.xml" --decrypt "C:\path\to\file.xml.pgp"
+```
+
+gpg asks for your SGBL key passphrase. The signature is checked during the decryption:
+- `gpg: Good signature from "<ALFA key>"`: the file is decrypted and was signed by ALFA ✓
+- `BAD signature`: the file was altered, or signed with another key.
+- `Can't check signature: No public key`: it was signed with a key other than the ALFA key you imported.
+- No signature line at all: the file wasn't signed.
+
+`--trust-model always` only removes the "key not certified" warning; the signature itself is still fully checked. If you'd rather mark ALFA's key as trusted permanently, run `gpg --edit-key <ALFA key id>`, then `trust`, then `5`, then `quit`, and leave out that option.
+
+To get your old keys back later, close gpg (`gpgconf --kill gpg-agent`) and copy the backup folder over the homedir shown in step 0.
