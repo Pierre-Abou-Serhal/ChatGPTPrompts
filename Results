@@ -1,7 +1,41 @@
-    public class BulkRecords
-    {
-      public String FileCode { get; set; } = String.Empty;
-      public List<Dictionary<String, String>> HeaderRecords { get; set; } = [];
-      public List<Dictionary<String, String>> BodyRecords { get; set; } = [];
-      public List<Dictionary<String, String>> FooterRecords { get; set; } = [];
-    }
+        public static String GetAmountFormatForGeneratedT24File(Decimal amount)
+        {
+            Int64 result = (Int64) (amount * 1000);
+            return result.ToString();
+        }
+
+        public static String GetPaddedSeconds()
+        {
+            Int32 seconds = (Int32)(DateTime.Now.TimeOfDay.TotalSeconds);
+            return seconds.ToString().PadLeft(5, '0'); // Ensures 5-digit format with leading zeros
+        }
+
+        public static Int32 GetJulianDate()
+        {
+            return DateTime.Now.DayOfYear; // Returns the day number in the year
+        }
+
+        public static String GetCurrencyNameFromCurrencyCode(String currencyCode)
+        {
+            if (currencyCode.Equals( ((Int32)Currency.LBP).ToString()))
+            {
+                return nameof(Currency.LBP);
+            }
+
+            if (currencyCode.Equals( ((Int32)Currency.USD).ToString()))
+            {
+                return nameof(Currency.USD);
+            }
+
+            if (currencyCode.Equals( ((Int32)Currency.EUR).ToString()))
+            {
+                return nameof(Currency.EUR);
+            }
+
+            return String.Empty;
+        }
+public enum Currency {
+    LBP = 422,
+    USD = 840,
+    EUR = 978,
+}
