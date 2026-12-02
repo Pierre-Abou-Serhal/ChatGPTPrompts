@@ -1,21 +1,7 @@
-    [HttpPost]
-    [Route("GenerateFileContentBulk")]
-    public GenerateFileContentBulkRes GenerateFileContent(GenerateFileContentBulkReq req)
+    public class BulkRecords
     {
-      return _extractionBLL.GenerateFileContentBulk(req);
+      public String FileCode { get; set; } = String.Empty;
+      public List<Dictionary<String, String>> HeaderRecords { get; set; } = [];
+      public List<Dictionary<String, String>> BodyRecords { get; set; } = [];
+      public List<Dictionary<String, String>> FooterRecords { get; set; } = [];
     }
-
-    public class GenerateFileContentBulkReq
-    {
-      public required String CorrelationId { get; set; }
-      public List<BulkRecords>  BulkRecords { get; set; } = [];
-    }
-
-    #region GenerateFileContentBulkRes
-
-    public class GenerateFileContentBulkRes
-    {
-      public BaseResponse WebResp { get; set; } = new();
-      public List<String> FileContents { get; set; } = [];
-    }
-    #endregion
