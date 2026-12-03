@@ -1,11 +1,1 @@
-1. Payment Files list. The folder polling job imports a file every few seconds, but the list only shows it after a refresh. Push "file received", "file rejected" or "file was a duplicate" so the list reloads by itself.
-
-2. File details. This is where the four-eyes workflow happens, so it gains the most.
-
-Today, when two users work on the same file, the second gets "The payment file has changed. Refresh and try again." With SignalR, any change to the file (category processed, ACSC/RJCT requested, approved or declined, duplicates released) tells every open screen to reload first.
-The pain.002 table can update live as the publishing job moves a file from Pending to OUT. The returned-file polling job can likewise show returned pain.002 files and institution logs as soon as they arrive.
-The SAL/TSAL upload status (uploaded or failed) can appear without a refresh.
-
-3. Validator notifications. A badge or toast shows "N transfers waiting for your approval" when an inputter sends a request. This works best once user roles exist; until then, every user would receive it.
-
-4. Email log. The email job moves emails from queued to sent or failed, and the screen can follow that live.
+https://excalidraw.com/#room=fda407408e108d459ea2,ynFbQxV40jExXzQGWamr_A
