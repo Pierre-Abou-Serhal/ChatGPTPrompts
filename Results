@@ -1,1 +1,68 @@
-https://excalidraw.com/#room=fda407408e108d459ea2,ynFbQxV40jExXzQGWamr_A
+Here's a draft email you can send.
+
+---
+
+**Subject:** Meeting request: payment file exchange between Alfa, SYST and Alterna
+
+Hello all,
+
+I'd like to set up a meeting to go through the file exchange for Alterna Payment Management and agree on what SYST should do. The attached diagram shows the whole flow; this email sums it up.
+
+**How it works**
+All exchanged files go through one folder per institution on the SGBL server: `C:\PaymentManagement\<INSTITUTION>\` (for example `ALFA`).
+
+Colours on the diagram show who does what: **purple = Alfa, green = SYST, brown = Alterna**. Alterna checks its folders automatically at regular intervals.
+
+**1. Files received from Alfa**
+- Alfa's pain.001 and PDF files are delivered to `IN`.
+- Alterna moves each file from `IN` to `IN\ACK` to take it, processes it, then moves it to `IN\ACK\ARCHIVED`.
+- Alterna then puts a copy of the result:
+  - in `SUCCESS` when the file was received (this includes files rejected as a whole and PDFs);
+  - in `ERROR` when it couldn't be processed (decryption or signature problem, unreadable file, duplicate);
+  - with, in the `ERROR` case, an error log explaining why in `ERROR\Logs`.
+
+**2. Files sent to Alfa**
+- Alterna writes the pain.002 status reports to `OUT`.
+
+**3. Files returned by Alfa** (only for institutions set up for it)
+- Alfa may send back our pain.002 that it couldn't process, plus its own log. These arrive in `OUT\Error` and `OUT\Logs`.
+- Alterna reads them, then moves them to `OUT\Error\Archived` and `OUT\Logs\Archived`.
+
+**What we need from SYST**
+
+| From | To | Then |
+|---|---|---|
+| Alfa `/ERPToBank` and `/ERPToBank/PDF` | `IN` | — |
+| `OUT` | Alfa `/BankToERP` | Move to `OUT\ARCHIVED` |
+| `SUCCESS` | Alfa `/ERPToBank/Success` | Move to `SUCCESS\ARCHIVED` |
+| `ERROR` | Alfa `/ERPToBank/Error` | Move to `ERROR\ARCHIVED` |
+| `ERROR\Logs` | Alfa `/ERPToBank/Logs` | Move to `ERROR\Logs\ARCHIVED` |
+| Alfa `/BankToERP/error` | `OUT\Error` | — |
+| Alfa `/BankToERP/Logs` | `OUT\Logs` | — |
+
+**Rules for SYST**
+1. **Don't touch `IN\ACK`, `OUT\Error`, `OUT\Logs` or their archive folders.** Alterna manages them. If a file is moved out of `IN\ACK` too early, it is never processed.
+2. **Never overwrite a file.** If a file with the same name is already in `IN`, wait until it has gone. Alterna also waits until a file stops changing before taking it, so a copy that is still in progress is safe.
+3. **Pick up files from `OUT` quickly.** Alterna won't write a new pain.002 with the same name while the previous one is still in `OUT`.
+4. **Copy and archive in one step.** This applies to `SUCCESS`, `ERROR`, `ERROR\Logs` and `OUT`.
+   - For `ERROR\Logs`, it also decides what Alfa receives: while an error log is still there, Alterna adds new entries to the same file. Once it has been archived, the next error starts a new file.
+5. **Use the folder names exactly as written above**, including upper and lower case (for example `OUT\Error\Archived`).
+
+**Points to agree on in the meeting**
+- **Who brings Alfa's files into `IN`, `OUT\Error` and `OUT\Logs`?** Alfa, or SYST from Alfa's server?
+- **Does anything on the SYST/INFI side use `IN\ACK` today** (for example, to confirm receipt to Alfa)? Archiving `IN\ACK` is moving from SYST to Alterna.
+- **How often SYST runs**, and how it reports errors.
+- **Next institutions:** the same layout applies to each one under its own code.
+
+Please let me know your availability this week for a 30–45 minute meeting.
+
+Best regards,
+
+---
+
+Before you send it, two things:
+
+1. **Archiving `IN\ACK` isn't built yet.** Your updated diagram shows Alterna doing it (brown arrow), and the email says so, but today the app still leaves files in `IN\ACK` for SYST. I can add it once the meeting confirms that nothing on SYST's side needs `IN\ACK`.
+2. **One folder name on the diagram doesn't match the code.** The diagram says `OUT/Logs/ARCHIVED`, but the code uses `OUT\Logs\Archived`. The email uses the code's spelling, so you may want to fix the diagram to match.
+
+Do you want me to build the `IN\ACK` archiving now, or wait for the meeting?
