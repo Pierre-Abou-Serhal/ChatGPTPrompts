@@ -1,3 +1,23 @@
-.\RepoPacker.ps1 -Mode Pack -FolderPath "C:\Projects\MyRepo" -ArchiveFile 
+Active project: AlternaLoan.
 
-.\RepoPacker.ps1 -Mode Unpack -FolderPath "C:\Projects\RestoredRepo" -ArchiveFile "C:\Temp\MyRepo_Snapshot.txt"
+Execute the Project Initialization instructions defined in Templates/PROMPTS.md.
+
+Do not begin technical analysis.
+
+----------------------------------
+----------------------------------
+
+Active project: AlternaLoan.
+
+All available source repositories and supporting resources have been provided.
+
+Execute Phase 01 — Discovery according to the global instructions and Templates/PROMPTS.md.
+
+----------------------------------
+----------------------------------
+
+Active project: AlternaLoan.
+
+Execute the Resume an Existing Project instructions defined in Templates/PROMPTS.md.
+
+Execute only the next incomplete phase.
