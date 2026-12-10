@@ -1,1346 +1,1411 @@
-Visa Direct.postman_collection.json
+Alterna Visa Direct Engine.postman_collection.json
 {
 	"info": {
-		"_postman_id": "175c19e0-c734-4954-be75-5a0b55cf742f",
-		"name": "Visa Direct",
+		"_postman_id": "12cf1c0a-1950-48f4-ad7b-ee0ddd0112b2",
+		"name": "Alterna Visa Direct Engine",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
-			"name": "Funds Transfer Attributes Inquiry API",
+			"name": "Visa Direct APIs",
 			"item": [
 				{
-					"name": "1_FTA_ENCRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.globals.set(\"kid\",pm.request.headers.get(\"kid\"));"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"req_body\",jsonData.encData);",
-									"",
-									"",
-									"",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
+					"name": "FX",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "kid",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text"
-							}
-						],
+						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"primaryAccountNumber\": \"4515860000041118\",\r\n    \"systemsTraceAuditNumber\": \"{{stan}}\",\r\n    \"retrievalReferenceNumber\": \"{{rrn}}\",\r\n    \"acquirerCountryCode\": \"{{ACQUIRER_COUNTRY_CODE}}\",\r\n    \"acquiringBin\": \"{{AQUIRING_BIN}}\"\r\n}"
+							"raw": " {\r\n   \"baseReq\": {\r\n     \"correlationId\": \"{{$guid}}\"\r\n   },\r\n   \"destinationCurrencyCode\": \"840\",\r\n   \"rateProductCode\": \"A\",\r\n   \"sourceAmount\": \"200000\",\r\n   \"sourceCurrencyCode\": \"422\"\r\n }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/EncryptPayload",
+							"raw": "{{BASE_URL}}/api/VisaDirect/FX",
 							"host": [
-								"{{ALTERNA_VD_URL}}"
+								"{{BASE_URL}}"
 							],
 							"path": [
 								"api",
 								"VisaDirect",
-								"EncryptPayload"
+								"FX"
 							]
 						}
 					},
-					"response": []
-				},
-				{
-					"name": "2_FTA_VD_REQUEST",
-					"event": [
+					"response": [
 						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"res_body\",jsonData.encData);",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": " {\r\n   \"baseReq\": {\r\n     \"correlationId\": \"{{$guid}}\"\r\n   },\r\n   \"destinationCurrencyCode\": \"422\",\r\n   \"rateProductCode\": \"A\",\r\n   \"sourceAmount\": \"100.55\",\r\n   \"sourceCurrencyCode\": \"840\"\r\n }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/FX",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"FX"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
 								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
 								},
 								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{kid}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{req_body}}\"}"
-						},
-						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/paai/fundstransferattinq/v5/cardattributes/fundstransferinquiry",
-							"host": [
-								"{{REVERSE_PROXY_URL}}"
-							],
-							"path": [
-								"paai",
-								"fundstransferattinq",
-								"v5",
-								"cardattributes",
-								"fundstransferinquiry"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "3_FTA_DECRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{res_body}}\"}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/DecryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"DecryptPayload"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Payment Account Validation API",
-			"item": [
-				{
-					"name": "1_PAV_ENCRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.globals.set(\"kid\",pm.request.headers.get(\"kid\"));"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"req_body\",jsonData.encData);",
-									"",
-									"",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "kid",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"primaryAccountNumber\": \"4957030420210462\",\r\n    \r\n    \"systemsTraceAuditNumber\": \"743720\",\r\n    \"cardAcceptor\": {\r\n        \"idCode\": \"111111\",\r\n        \"name\": \"ABC Corp\",\r\n        \"address\": {\r\n            \"city\": \"Dekwaneh\",\r\n            \"country\": \"422\"\r\n        }\r\n    },\r\n    \"acquirerCountryCode\": \"{{ACQUIRER_COUNTRY_CODE}}\",\r\n    \"acquiringBin\": \"{{AQUIRING_BIN}}\",\r\n    \"retrievalReferenceNumber\": \"524114743720\"\r\n}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/EncryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"EncryptPayload"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "2_PAV_VD_REQUEST",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"res_body\",jsonData.encData);",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:44:47 GMT"
 								},
 								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{kid}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{req_body}}\"}"
-						},
-						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/pav/v1/cardvalidation",
-							"host": [
-								"{{REVERSE_PROXY_URL}}"
-							],
-							"path": [
-								"pav",
-								"v1",
-								"cardvalidation"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "3_PAV_DECRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{res_body}}\"}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/DecryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"DecryptPayload"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Funds Transfer API - Create Push Funds Transaction",
-			"item": [
-				{
-					"name": "1_PUSH_ENCRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.globals.set(\"kid\",pm.request.headers.get(\"kid\"));"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"req_body\",jsonData.encData);",
-									"",
-									"",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "kid",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"amount\": 124.05,\r\n    \"recipientPrimaryAccountNumber\": \"4714920004981112\",\r\n    \"recipientFirstName\": \"Karim\",\r\n    \"recipientLastName\": \"Saliba\",\r\n    \"recipientAddressLine1\": \"Boulevard Street, Opposite Municipality Square\",\r\n    \"recipientCity\": \"Zahle\",\r\n    \"recipientCountryCode\": \"422\",\r\n    \"transactionCurrencyCode\": \"USD\",\r\n\r\n    \"senderFirstName\": \"Pierre\",\r\n    \"senderLastName\": \"Abou Serhal\",\r\n    \"senderCountryCode\": \"422\",\r\n    \"senderCity\": \"Baabdat\",\r\n    \"senderAddress\": \"Rue 21-B\",\r\n    \"senderReference\": \"011260165002840\",\r\n\r\n    \"localTransactionDateTime\": \"{{timestamp}}\",\r\n    \"cardAcceptor\": {\r\n        \"idCode\": \"{{CARD_ACCEPTOR_ID_CODE}}\",\r\n        \"name\": \"{{CARD_ACCEPTOR_NAME}}\",\r\n        \"address\": {\r\n            \"city\": \"{{CARD_ACCEPTOR_CITY}}\",\r\n            \"country\": \"{{CARD_ACCEPTOR_COUNTRY}}\"\r\n        },\r\n        \"terminalId\": \"{{CARD_ACCEPTOR_TERMINAL_ID}}\"\r\n    },\r\n    \"acquirerCountryCode\": {{ACQUIRER_COUNTRY_CODE}},\r\n    \"acquiringBin\": {{AQUIRING_BIN}},\r\n    \"retrievalReferenceNumber\": \"{{rrn}}\",\r\n    \"systemsTraceAuditNumber\": {{stan}},\r\n    \"businessApplicationId\": \"PP\",\r\n    \"sourceOfFundsCode\": \"05\"\r\n}\r\n"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/EncryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"EncryptPayload"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "2_PUSH_VD_REQUEST",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"res_body\",jsonData.encData);",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
+									"key": "Server",
+									"value": "Kestrel"
 								},
 								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
+									"key": "Transfer-Encoding",
+									"value": "chunked"
 								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{kid}}",
-								"type": "text"
-							},
-							{
-								"key": "X-Transaction-Timeout-MS",
-								"value": "1",
-								"type": "text",
-								"disabled": true
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{req_body}}\"}"
-						},
-						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/visadirect/fundstransfer/v1/pushfundstransactions",
-							"host": [
-								"{{REVERSE_PROXY_URL}}"
 							],
-							"path": [
-								"visadirect",
-								"fundstransfer",
-								"v1",
-								"pushfundstransactions"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "3_PUSH_DECRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
+							"cookie": [],
+							"body": "{\n    \"conversionRate\": \"86200.20\",\n    \"destinationAmount\": \"8667430.11\",\n    \"rateProductCode\": \"A\"\n}"
 						},
 						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
+							"name": "400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": " {\r\n   \"baseReq\": {\r\n     \"correlationId\": \"{{$guid}}\"\r\n   },\r\n   \"destinationCurrencyCode\": \"422\",\r\n   \"rateProductCode\": \"INVALID\",\r\n   \"sourceAmount\": \"100.55\",\r\n   \"sourceCurrencyCode\": \"840\"\r\n }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/FX",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"FX"
+									]
+								}
 							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{res_body}}\"}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/DecryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"DecryptPayload"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Alias Directory Inquiry",
-			"item": [
-				{
-					"name": "1_AI_ENCRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.globals.set(\"kid\",pm.request.headers.get(\"kid\"));"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"req_body\",jsonData.encData);",
-									"",
-									"",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "kid",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n  \"aliases\": [\r\n    \"9611123456\"\r\n  ]\r\n}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/EncryptSandboxPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"EncryptSandboxPayload"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "2_AI_VD_REQUEST",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"res_body\",jsonData.encData);",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
 								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
 								},
 								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{kid}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{req_body}}\"}"
-						},
-						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/aliasdirectory/v1/aliases/inquiry",
-							"host": [
-								"{{REVERSE_PROXY_URL}}"
-							],
-							"path": [
-								"aliasdirectory",
-								"v1",
-								"aliases",
-								"inquiry"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "3_AI_DECRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{res_body}}\"}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/DecryptSandboxPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"DecryptSandboxPayload"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Alias Directory Resolve",
-			"item": [
-				{
-					"name": "1_AR_ENCRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.globals.set(\"kid\",pm.request.headers.get(\"kid\"));"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"req_body\",jsonData.encData);",
-									"",
-									"",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "kid",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n    \"aliasType\": \"PHONE\",\r\n    \"aliasValue\": \"9611123456\"\r\n}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/EncryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"EncryptPayload"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "2_AR_VD_REQUEST",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"res_body\",jsonData.encData);",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:45:24 GMT"
 								},
 								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{kid}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{req_body}}\"}"
-						},
-						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/aliasdirectory/v1/aliases/resolve",
-							"host": [
-								"{{REVERSE_PROXY_URL}}"
-							],
-							"path": [
-								"aliasdirectory",
-								"v1",
-								"aliases",
-								"resolve"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "3_AR_DECRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{res_body}}\"}"
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/DecryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"DecryptPayload"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Query API",
-			"item": [
-				{
-					"name": "1_QUERY_ENCRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.globals.set(\"kid\",pm.request.headers.get(\"kid\"));"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"req_body\",jsonData.encData);",
-									"",
-									"",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "kid",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": ""
-						},
-						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/EncryptPayload",
-							"host": [
-								"{{ALTERNA_VD_URL}}"
-							],
-							"path": [
-								"api",
-								"VisaDirect",
-								"EncryptPayload"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "2_QUERY_VD_REQUEST",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"var jsonData = pm.response.json();",
-									"pm.globals.set(\"res_body\",jsonData.encData);",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
+									"key": "Server",
+									"value": "Kestrel"
 								},
 								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
+									"key": "Transfer-Encoding",
+									"value": "chunked"
 								}
-							]
+							],
+							"cookie": [],
+							"body": "{\n    \"errorResponse\": {\n        \"status\": 400,\n        \"reason\": \"3001\",\n        \"message\": \"Missing or Invalid Request Parameters\",\n        \"details\": [\n            {\n                \"location\": \"rateProductCode\",\n                \"message\": \"rateProductCode missing/invalid\"\n            }\n        ]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "PAV (DEPRECATED)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"primaryAccountNumber\": \"4060320000000127\",\r\n    \"cardAcceptor\": {\r\n        \"idCode\": \"111111\",\r\n        \"name\": \"ABC Corp\",\r\n        \"address\": {\r\n            \"city\": \"City Example\",\r\n            \"country\": \"422\"\r\n        }\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/VisaDirect/PAV",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"VisaDirect",
+								"PAV"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"primaryAccountNumber\": \"4060320000000127\",\r\n    \"cardAcceptor\": {\r\n        \"idCode\": \"111111\",\r\n        \"name\": \"ABC Corp\",\r\n        \"address\": {\r\n            \"city\": \"City Example\",\r\n            \"country\": \"422\"\r\n        }\r\n    }\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/PAV",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"PAV"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:51:38 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"transactionIdentifier\": 115946030502869,\n    \"actionCode\": \"25\",\n    \"responseCode\": \"5\",\n    \"addressVerificationResults\": \"I\",\n    \"cvv2ResultCode\": \"P\"\n}"
+						},
+						{
+							"name": "400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"primaryAccountNumber\": \"INVALID\",\r\n    \"cardAcceptor\": {\r\n        \"idCode\": \"111111\",\r\n        \"name\": \"ABC Corp\",\r\n        \"address\": {\r\n            \"city\": \"City Example\",\r\n            \"country\": \"422\"\r\n        }\r\n    }\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/PAV",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"PAV"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:51:59 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"errorMessage\": \"Message has failed validation: primaryAccountNumber: cvc-pattern-valid: Value 'xxxxxxx' is not facet-valid with respect to pattern 'xxxxxxxx' for type 'PrimaryAccountNumberV2V2'.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "FTA",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"primaryAccountNumber\": \"4761300004221110\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/VisaDirect/FTA",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"VisaDirect",
+								"FTA"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"primaryAccountNumber\": \"4060320000000127\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/FTA",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"FTA"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:53:19 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"visaNetworkInfo\": [\n        {\n            \"cardProductType\": \"C\",\n            \"billingCurrency\": 840,\n            \"billingCurrencyCodeMinorDigits\": \"2\",\n            \"issuerName\": \"Visa Test Bank\",\n            \"nonMoneyTransferPushFundsDomestic\": \"Y\",\n            \"nonMoneyTransferPushFundsCrossBorder\": \"Y\",\n            \"onlineGamblingPushFundsDomestic\": \"Y\",\n            \"onlineGamblingPushFundsCrossBorder\": \"Y\",\n            \"moneyTransferPushFundsDomestic\": \"Y\",\n            \"moneyTransferPushFundsCrossBorder\": \"Y\",\n            \"nonMoneyTransferFastFundsDomestic\": \"Y\",\n            \"nonMoneyTransferFastFundsCrossBorder\": \"Y\",\n            \"onlineGamblingFastFundsDomestic\": \"Y\",\n            \"onlineGamblingFastFundsCrossBorder\": \"Y\",\n            \"moneyTransferFastFundsDomestic\": \"Y\",\n            \"moneyTransferFastFundsCrossBorder\": \"Y\",\n            \"comboCardRange\": \"0\",\n            \"cardPlatformCode\": \"CN\",\n            \"cardSubTypeCode\": \"N\",\n            \"geoRestrictionInd\": \"N\",\n            \"issuerCountryCode\": 840,\n            \"pushFundsCrossBorderAuthApprovalInd\": \"READY\",\n            \"accountCurrencyCode\": 840\n        }\n    ]\n}"
+						},
+						{
+							"name": "400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"primaryAccountNumber\": \"INVALID\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/FTA",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"FTA"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:53:31 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"errorResponse\": {\n        \"reason\": \"invalidParameter\",\n        \"details\": [\n            {\n                \"message\": \"must be a valid Primary Account Number.\",\n                \"location\": \"primaryAccountNumber\"\n            }\n        ]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "CPF",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"amount\": \"500000\",\r\n    \"systemsTraceAuditNumber\": \"865042\",\r\n    \"retrievalReferenceNumber\": \"620311865042\",\r\n    \"transactionCurrencyCode\": \"LBP\",\r\n    \"recipientPrimaryAccountNumber\": \"4123700007101115\",\r\n    \"recipientFirstName\": \"Carlos\",\r\n    \"recipientMiddleName\": \"J\",\r\n    \"recipientLastName\": \"C\",\r\n    \"recipientAddressLine1\": \"Rua Lions\",\r\n    \"recipientCity\": \"Dekwaneh\",\r\n    \"recipientCountryCode\": \"LBN\",\r\n    \"senderFirstName\": \"patricia\",\r\n    \"senderMiddleName\": \"T\",\r\n    \"senderLastName\": \"khadra\",\r\n    \"senderCountryCode\": \"LBN\",\r\n    \"senderCity\": \"bsalim\",\r\n    \"senderAddress\": \"baladiyeh  n 118\",\r\n    \"senderReference\": \"011276734001422\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/VisaDirect/CPF",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"VisaDirect",
+								"CPF"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"amount\": 124.05,\r\n    \"systemsTraceAuditNumber\": \"716091\",\r\n    \"retrievalReferenceNumber\": \"530013716091\",\r\n    \"transactionCurrencyCode\": \"USD\",\r\n    \"recipientPrimaryAccountNumber\": \"4060320000000127\",\r\n    \"recipientFirstName\": \"rohan\",\r\n    \"recipientLastName\": \"Doe\",\r\n    \"recipientAddressLine1\": \"Line1\",\r\n    \"recipientCity\": \"Recipient City\",\r\n    \"recipientCountryCode\": \"422\",\r\n    \"senderFirstName\": \"Mohammed\",\r\n    \"senderLastName\": \"Qasim\",\r\n    \"senderCountryCode\": \"124\",\r\n    \"senderCity\": \"Foster City\",\r\n    \"senderAddress\": \"901 Metro Center Blvd\",\r\n    \"senderReference\": \"1234567890123456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/CPF",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"CPF"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 11:47:07 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"transactionIdentifier\": 4060320000000126,\n    \"actionCode\": \"00\",\n    \"approvalCode\": \"21324K\",\n    \"responseCode\": \"V\",\n    \"transmissionDateTime\": \"2025-10-27T11:47:06.000Z\"\n}"
+						},
+						{
+							"name": "400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"amount\": 124.05,\r\n    \"transactionCurrencyCode\": \"USD\",\r\n    \"recipientPrimaryAccountNumber\": \"INVALID\",\r\n    \"recipientFirstName\": \"rohan\",\r\n    \"recipientLastName\": \"Doe\",\r\n    \"recipientAddressLine1\": \"Line1\",\r\n    \"recipientCity\": \"Recipient City\",\r\n    \"recipientCountryCode\": \"422\",\r\n    \"senderFirstName\": \"Mohammed\",\r\n    \"senderLastName\": \"Qasim\",\r\n    \"senderCountryCode\": \"124\",\r\n    \"senderCity\": \"Foster City\",\r\n    \"senderAddress\": \"901 Metro Center Blvd\",\r\n    \"senderReference\": \"1234567890123456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/CPF",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"CPF"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:55:15 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"errorMessage\": \"Message has failed validation: recipientPrimaryAccountNumber: cvc-pattern-valid: Value 'xxxxxxx' is not facet-valid with respect to pattern 'xxxxxxxx' for type 'PrimaryAccountNumberV2V2'.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Query",
+					"request": {
 						"method": "GET",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{kid}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"encData\":\"{{req_body}}\"}"
-						},
+						"header": [],
 						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/visadirect/v1/transactionquery?acquiringBIN={{AQUIRING_BIN}}&stan=900607&rrn=620817900607",
+							"raw": "{{BASE_URL}}/api/VisaDirect/Query?correlationId={{$guid}}&stan=761321&rrn=621210761321",
 							"host": [
-								"{{REVERSE_PROXY_URL}}"
+								"{{BASE_URL}}"
 							],
 							"path": [
-								"visadirect",
-								"v1",
-								"transactionquery"
+								"api",
+								"VisaDirect",
+								"Query"
 							],
 							"query": [
 								{
-									"key": "acquiringBIN",
-									"value": "{{AQUIRING_BIN}}"
+									"key": "correlationId",
+									"value": "{{$guid}}"
 								},
 								{
 									"key": "transactionIdentifier",
-									"value": "306202319179232",
+									"value": "306210430896573",
 									"disabled": true
 								},
 								{
 									"key": "stan",
-									"value": "900607"
+									"value": "761321"
 								},
 								{
 									"key": "rrn",
-									"value": "620817900607"
+									"value": "621210761321"
 								}
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/Query?correlationId={{$guid}}&transactionIdentifier=234234322342343",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"Query"
+									],
+									"query": [
+										{
+											"key": "correlationId",
+											"value": "{{$guid}}"
+										},
+										{
+											"key": "transactionIdentifier",
+											"value": "234234322342343"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:47:12 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008714347\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:06:27\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80665\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"65\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008447314\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:06:34\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80618\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"65\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008214916\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:07:34\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80783\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"61\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008899927\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:08:35\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80832\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"61\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008931047\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:08:37\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80814\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"65\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008682110\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:09:36\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80925\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"65\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518008208481\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"08:09:41\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"80965\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"65\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"21324K\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518009037049\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"09:14:13\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"37049\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"00\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"21324K\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518009037052\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"09:14:15\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"37052\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"00\",\n        \"statusCode\": \"COMPLETED\"\n    },\n    {\n        \"approvalCode\": \"21324K\",\n        \"originalActionCode\": \"230423\",\n        \"transactionIdentifier\": \"234234322342343\",\n        \"acquiringBin\": \"408999\",\n        \"retrievalReferenceNumber\": \"518009037053\",\n        \"transactionDate\": \"29-06-2025\",\n        \"transactionTime\": \"09:15:16\",\n        \"responseCode\": \"5\",\n        \"systemsTraceAuditNumber\": \"37053\",\n        \"transactionType\": \"CRED VOUCHER\",\n        \"actionCode\": \"00\",\n        \"statusCode\": \"COMPLETED\"\n    }\n]"
+						},
+						{
+							"name": "No transactions found",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/Query?correlationId={{$guid}}&transactionIdentifier=INVALID",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"Query"
+									],
+									"query": [
+										{
+											"key": "correlationId",
+											"value": "{{$guid}}"
+										},
+										{
+											"key": "transactionIdentifier",
+											"value": "INVALID"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 10:49:11 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"errorMessage\": \"No transactions found for the specified input parameters\"\n}"
+						}
+					]
 				},
 				{
-					"name": "3_QUERY_DECRYPT",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
+					"name": "AI",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
+						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\"encData\":\"{{res_body}}\"}"
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"aliases\": [\"9611123456\"]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{ALTERNA_VD_URL}}/api/VisaDirect/DecryptPayload",
+							"raw": "{{BASE_URL}}/api/VisaDirect/AI",
 							"host": [
-								"{{ALTERNA_VD_URL}}"
+								"{{BASE_URL}}"
 							],
 							"path": [
 								"api",
 								"VisaDirect",
-								"DecryptPayload"
+								"AI"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"aliases\": [\"123456\"]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/AI",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"AI"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 22 May 2026 06:39:38 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"summary\": {\n        \"aliasesTotal\": 1,\n        \"aliasesFound\": 1,\n        \"aliasesNotFound\": 0,\n        \"aliasesRepeated\": 0\n    },\n    \"details\": [\n        {\n            \"directoriesName\": [\n                \"STANDARD_VISA\"\n            ],\n            \"directories\": [\n                {\n                    \"directoryName\": \"STANDARD_VISA\",\n                    \"entities\": [\n                        {\n                            \"id\": \"b835425d-0fba-4c9b-8a81-8f217ab18786\",\n                            \"preferredFor\": []\n                        },\n                        {\n                            \"id\": \"16f98ee5-2614-4c32-932e-65e20194aafa\",\n                            \"preferredFor\": []\n                        },\n                        {\n                            \"id\": \"9a42f1ce-824b-4ddc-90a0-1a4bb33537c8\",\n                            \"preferredFor\": [\n                                {\n                                    \"type\": \"PAY\",\n                                    \"date\": \"2025-03-13T11:03:12.719Z\"\n                                },\n                                {\n                                    \"type\": \"SEND\",\n                                    \"date\": \"2025-03-13T11:03:12.719Z\"\n                                }\n                            ]\n                        }\n                    ]\n                }\n            ],\n            \"aliasValue\": \"123456\",\n            \"aliasType\": \"PHONE\"\n        }\n    ]\n}"
+						},
+						{
+							"name": "400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"aliases\": []\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/AI",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"AI"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 22 May 2026 06:40:22 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"errorCode\": \"400\",\n    \"errorMessages\": [\n        \"aliases, must not be empty\"\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "AR",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"aliasType\": \"PHONE\",\r\n    \"aliasValue\": \"971501234567\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/VisaDirect/AR",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"VisaDirect",
+								"AR"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "200 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"aliasType\": \"PHONE\",\r\n    \"aliasValue\": \"123456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/AR",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"AR"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 22 May 2026 06:41:22 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"profile\": {\n        \"firstName\": \"Alias Release\",\n        \"lastName\": \"T\"\n    },\n    \"paymentCredentials\": [\n        {\n            \"type\": \"CARD\",\n            \"accountNumber\": \"4000000000000019\",\n            \"lastFourDigits\": \"0019\",\n            \"modifiedOn\": \"2025-10-30T16:46:31.344Z\",\n            \"nameOnCard\": \"John Doe\",\n            \"expirationDate\": \"2030-01\",\n            \"issuerName\": \"Bank A\",\n            \"cardType\": \"Visa Platinum\",\n            \"billingAddress\": {\n                \"country\": \"CYP\",\n                \"addressLine1\": \"100 Main Street\",\n                \"state\": \"CA\",\n                \"buildingNumber\": \"0\",\n                \"streetName\": \"0\",\n                \"postalCode\": \"0\",\n                \"addressLine2\": \"Suite 101\"\n            },\n            \"accountNumberType\": \"PAN\",\n            \"preferredFor\": [\n                {\n                    \"type\": \"PAY\",\n                    \"date\": \"2025-03-13T11:03:12.719Z\"\n                },\n                {\n                    \"type\": \"SEND\",\n                    \"date\": \"2025-03-13T11:03:12.719Z\"\n                }\n            ]\n        }\n    ],\n    \"directoryName\": \"STANDARD_VISA\"\n}"
+						},
+						{
+							"name": "400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"aliasType\": \"PHONE\",\r\n    \"aliasValue\": \"\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/AR",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"AR"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 22 May 2026 06:41:36 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n    \"title\": \"One or more validation errors occurred.\",\n    \"status\": 400,\n    \"errors\": {\n        \"AliasValue\": [\n            \"The AliasValue field is required.\"\n        ]\n    },\n    \"traceId\": \"00-41a546d1f6f1457cb2b8270ceee34aa9-6588f8808b3ce522-00\"\n}"
+						}
+					]
 				}
 			]
 		},
 		{
-			"name": "Currency exchange",
+			"name": "Alterna APIs",
 			"item": [
 				{
-					"name": "currency",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
+					"name": "ValidateAllTransactionLimits",
 					"request": {
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "password",
-									"value": "{{BASIC_AUTH_PASSWORD}}",
-									"type": "string"
-								},
-								{
-									"key": "username",
-									"value": "{{BASIC_AUTH_USERNAME}}",
-									"type": "string"
-								}
-							]
-						},
 						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							},
-							{
-								"key": "keyId",
-								"value": "{{MLE_KEY_ID}}",
-								"type": "text",
-								"disabled": true
-							}
-						],
+						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"rateProductCode\": \"A\",\r\n    \"sourceAmount\": \"100\",\r\n    \"sourceCurrencyCode\": \"840\",\r\n    \"destinationCurrencyCode\": \"978\"\r\n}"
+							"raw": " {\r\n   \"baseReq\": {\r\n     \"correlationId\": \"{{$guid}}\"\r\n   },\r\n   \"customerId\": 1,\r\n   \"transactionAmount\": 500,\r\n   \"currency\": \"USD\"\r\n }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{REVERSE_PROXY_URL}}/forexrates/v2/foreignexchangerates",
+							"raw": "10.0.40.41:8207/api/VisaDirect/ValidateAllTransactionLimits",
 							"host": [
-								"{{REVERSE_PROXY_URL}}"
+								"10",
+								"0",
+								"40",
+								"41"
 							],
+							"port": "8207",
 							"path": [
-								"forexrates",
-								"v2",
-								"foreignexchangerates"
+								"api",
+								"VisaDirect",
+								"ValidateAllTransactionLimits"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "0x0000 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": " {\r\n   \"baseReq\": {\r\n     \"correlationId\": \"{{$guid}}\"\r\n   },\r\n   \"customerId\": 1,\r\n   \"transactionAmount\": 100,\r\n   \"currency\": \"USD\"\r\n }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/ValidateAllTransactionLimits",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"ValidateAllTransactionLimits"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 11:13:32 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"baseResp\": {\n        \"correlationId\": \"2076339f-32d0-4db6-9465-d09d6e46db23\",\n        \"returnCode\": \"0x0000\",\n        \"returnDescription\": \"Success\"\n    },\n    \"req\": {\n        \"baseReq\": {\n            \"correlationId\": \"2076339f-32d0-4db6-9465-d09d6e46db23\"\n        },\n        \"customerId\": 1,\n        \"transactionAmount\": 100,\n        \"currency\": \"USD\"\n    },\n    \"transactionLimitResults\": [\n        {\n            \"periodType\": \"daily\",\n            \"periodStart\": \"2025-10-27\",\n            \"periodEnd\": \"2025-10-27\",\n            \"currentAccrued\": 0,\n            \"newTotal\": 100,\n            \"limitAmount\": 1000,\n            \"isWithinLimit\": true,\n            \"message\": \"Within Limit\"\n        },\n        {\n            \"periodType\": \"monthly\",\n            \"periodStart\": \"2025-10-01\",\n            \"periodEnd\": \"2025-10-31\",\n            \"currentAccrued\": 0,\n            \"newTotal\": 100,\n            \"limitAmount\": 5000,\n            \"isWithinLimit\": true,\n            \"message\": \"Within Limit\"\n        }\n    ]\n}"
+						},
+						{
+							"name": "0x0002 - Limit Exceeded",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": " {\r\n   \"baseReq\": {\r\n     \"correlationId\": \"{{$guid}}\"\r\n   },\r\n   \"customerId\": 1,\r\n   \"transactionAmount\": 50000,\r\n   \"currency\": \"USD\"\r\n }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/ValidateAllTransactionLimits",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"ValidateAllTransactionLimits"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 11:15:20 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"baseResp\": {\n        \"correlationId\": \"eea04876-ab32-49b9-9e79-9c989261ed53\",\n        \"returnCode\": \"0x0002\",\n        \"returnDescription\": \"Your ID daily remaining limit is 1,000.00 USD for this type of transfer. Please try again.\"\n    },\n    \"req\": {\n        \"baseReq\": {\n            \"correlationId\": \"eea04876-ab32-49b9-9e79-9c989261ed53\"\n        },\n        \"customerId\": 1,\n        \"transactionAmount\": 50000,\n        \"currency\": \"USD\"\n    },\n    \"transactionLimitResults\": []\n}"
+						}
+					]
+				},
+				{
+					"name": "SaveVisaDirectTransaction",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"customerId\": 1,\r\n    \"transactionAmount\": 100,\r\n    \"currency\": \"EUR\",\r\n    \"bbReference\": \"{{$guid}}\",\r\n    \"bbOriginalRequest\": {\r\n        \"TEST_PROP\": \"TEST_VALUE\"\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "10.0.40.41:8207/api/VisaDirect/SaveVisaDirectTransaction",
+							"host": [
+								"10",
+								"0",
+								"40",
+								"41"
+							],
+							"port": "8207",
+							"path": [
+								"api",
+								"VisaDirect",
+								"SaveVisaDirectTransaction"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "0x0000 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"customerId\": 1,\r\n    \"transactionAmount\": 100,\r\n    \"currency\": \"EUR\",\r\n    \"bbReference\": \"{{$guid}}\",\r\n    \"bbOriginalRequest\": {\r\n        \"TEST_PROP\": \"TEST_VALUE\"\r\n    }\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/SaveVisaDirectTransaction",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"SaveVisaDirectTransaction"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 11:45:11 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"baseResp\": {\n        \"correlationId\": \"e3acd2ab-b3e4-4e1b-8646-8c587dcb2573\",\n        \"returnCode\": \"0x0000\",\n        \"returnDescription\": \"Success\"\n    },\n    \"req\": {\n        \"bbReference\": \"f6b29c4b-3378-4872-8dac-61a8b75b89ca\",\n        \"bbOriginalRequest\": {\n            \"TEST_PROP\": \"TEST_VALUE\"\n        },\n        \"baseReq\": {\n            \"correlationId\": \"e3acd2ab-b3e4-4e1b-8646-8c587dcb2573\"\n        },\n        \"customerId\": 1,\n        \"transactionAmount\": 116.45,\n        \"currency\": \"EUR\"\n    },\n    \"transactionAccrualsResults\": [\n        {\n            \"customerId\": 1,\n            \"periodType\": \"daily\",\n            \"periodStart\": \"2025-10-27\",\n            \"periodEnd\": \"2025-10-27\",\n            \"cumulativeAmount\": 465.8\n        },\n        {\n            \"customerId\": 1,\n            \"periodType\": \"monthly\",\n            \"periodStart\": \"2025-10-01\",\n            \"periodEnd\": \"2025-10-31\",\n            \"cumulativeAmount\": 465.8\n        }\n    ],\n    \"systemsTraceAuditNumber\": \"236235\",\n    \"retrievalReferenceNumber\": \"530013236235\"\n}"
+						},
+						{
+							"name": "0x0002 - Limit Exceeded",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"customerId\": 1,\r\n    \"transactionAmount\": 5000,\r\n    \"currency\": \"EUR\",\r\n    \"bbReference\": \"{{$guid}}\",\r\n    \"bbOriginalRequest\": {\r\n        \"TEST_PROP\": \"TEST_VALUE\"\r\n    }\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/SaveVisaDirectTransaction",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"SaveVisaDirectTransaction"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 11:45:33 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"baseResp\": {\n        \"correlationId\": \"8b267e1d-0d9e-4842-bf49-47b5f3140bd5\",\n        \"returnCode\": \"0x0002\",\n        \"returnDescription\": \"Your ID daily remaining limit is 534.20 USD for this type of transfer. Please try again.\"\n    },\n    \"req\": {\n        \"bbReference\": \"0b780f31-9daa-4b61-8ac2-8da45121c991\",\n        \"bbOriginalRequest\": {\n            \"TEST_PROP\": \"TEST_VALUE\"\n        },\n        \"baseReq\": {\n            \"correlationId\": \"8b267e1d-0d9e-4842-bf49-47b5f3140bd5\"\n        },\n        \"customerId\": 1,\n        \"transactionAmount\": 5822.5,\n        \"currency\": \"EUR\"\n    },\n    \"transactionAccrualsResults\": [],\n    \"systemsTraceAuditNumber\": \"\",\n    \"retrievalReferenceNumber\": \"\"\n}"
+						}
+					]
+				},
+				{
+					"name": "UpdateTransaction",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"bbReference\": \"f6b29c4b-3378-4872-8dac-61a8b75b89ca\",\r\n    \"status\": \"APPROVED\",\r\n    \"reverseReason\": null,\r\n    \"visaDirectTransactionIdentifier\": \"4060320000000129\",\r\n    \"t24IBReference\": \"IBTEST\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://10.0.40.41:8207/api/VisaDirect/UpdateTransaction",
+							"protocol": "http",
+							"host": [
+								"10",
+								"0",
+								"40",
+								"41"
+							],
+							"port": "8207",
+							"path": [
+								"api",
+								"VisaDirect",
+								"UpdateTransaction"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "0x0400 - Bad Request",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"bbReference\": \"2f0a2b15-735f-4365-aec1-242db058c030\",\r\n    \"status\": \"APPROVED\",\r\n    \"reverseReason\": null,\r\n    \"visaDirectTransactionIdentifier\": \"4060320000000126\",\r\n    \"t24IBReference\": \"IBTEST\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "10.0.40.41:8207/api/VisaDirect/UpdateTransaction",
+									"host": [
+										"10",
+										"0",
+										"40",
+										"41"
+									],
+									"port": "8207",
+									"path": [
+										"api",
+										"VisaDirect",
+										"UpdateTransaction"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 13:02:03 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"baseResp\": {\n        \"correlationId\": \"84d84a14-f3cb-4aba-a17f-93e6d7f81d38\",\n        \"returnCode\": \"0x0400\",\n        \"returnDescription\": \"Bad Request Visa Direct Transaction Identifier was not found!\"\n    },\n    \"req\": {\n        \"baseReq\": {\n            \"correlationId\": \"84d84a14-f3cb-4aba-a17f-93e6d7f81d38\"\n        },\n        \"bbReference\": \"2f0a2b15-735f-4365-aec1-242db058c030\",\n        \"status\": \"APPROVED\",\n        \"reverseReason\": null,\n        \"visaDirectTransactionIdentifier\": \"4060320000000126\",\n        \"t24IBReference\": \"IBTEST\"\n    },\n    \"visaDirectTransaction\": {\n        \"id\": 0,\n        \"bbReference\": \"\",\n        \"systemsTraceAuditNumber\": \"\",\n        \"retrievalReferenceNumber\": \"\",\n        \"visaDirectTransactionIdentifier\": \"\",\n        \"customerId\": 0,\n        \"t24IBReference\": null,\n        \"bbOriginalRequest\": \"\",\n        \"convertedAmount\": 0,\n        \"statusCode\": \"\",\n        \"createdDate\": \"0001-01-01T00:00:00\"\n    }\n}"
+						},
+						{
+							"name": "0x0000 - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"baseReq\": {\r\n        \"correlationId\": \"{{$guid}}\"\r\n    },\r\n    \"bbReference\": \"f6b29c4b-3378-4872-8dac-61a8b75b89ca\",\r\n    \"status\": \"APPROVED\",\r\n    \"reverseReason\": null,\r\n    \"visaDirectTransactionIdentifier\": \"4060320000000129\",\r\n    \"t24IBReference\": \"IBTEST\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8057/api/VisaDirect/UpdateTransaction",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8057",
+									"path": [
+										"api",
+										"VisaDirect",
+										"UpdateTransaction"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Date",
+									"value": "Mon, 27 Oct 2025 13:06:56 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "Kestrel"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"baseResp\": {\n        \"correlationId\": \"809300ce-1319-480d-a394-a8ee9beacacb\",\n        \"returnCode\": \"0x0000\",\n        \"returnDescription\": \"Success\"\n    },\n    \"req\": {\n        \"baseReq\": {\n            \"correlationId\": \"809300ce-1319-480d-a394-a8ee9beacacb\"\n        },\n        \"bbReference\": \"f6b29c4b-3378-4872-8dac-61a8b75b89ca\",\n        \"status\": \"APPROVED\",\n        \"reverseReason\": null,\n        \"visaDirectTransactionIdentifier\": \"4060320000000129\",\n        \"t24IBReference\": \"IBTEST\"\n    },\n    \"visaDirectTransaction\": {\n        \"id\": 5,\n        \"bbReference\": \"f6b29c4b-3378-4872-8dac-61a8b75b89ca\",\n        \"systemsTraceAuditNumber\": \"236235\",\n        \"retrievalReferenceNumber\": \"530013236235\",\n        \"visaDirectTransactionIdentifier\": \"406032000000012\",\n        \"customerId\": 1,\n        \"t24IBReference\": \"IBTEST\",\n        \"bbOriginalRequest\": \"{\\r\\n        \\\"TEST_PROP\\\": \\\"TEST_VALUE\\\"\\r\\n    }\",\n        \"convertedAmount\": 116.45,\n        \"statusCode\": \"SUCCESS\",\n        \"createdDate\": \"2025-10-27T13:45:12\"\n    }\n}"
+						}
+					]
 				}
 			]
 		}
@@ -1351,41 +1416,7 @@ Visa Direct.postman_collection.json
 			"script": {
 				"type": "text/javascript",
 				"exec": [
-					"// === 1. Generate Systems Trace Audit Number (STAN) ===",
-					"const randomNumber = Math.floor(Math.random() * 1000000);",
-					"const stan = String(randomNumber).padStart(6, '0');",
-					"pm.collectionVariables.set(\"stan\", stan);",
-					"",
-					"",
-					"// === 2. Generate Retrieval Reference Number (RRN) ===",
-					"const now = new Date();",
-					"",
-					"// Get the last digit of the year (y)",
-					"const lastDigitOfYear = String(now.getFullYear()).slice(-1);",
-					"",
-					"// Calculate Day of the Year (ddd)",
-					"const startOfYear = new Date(now.getFullYear(), 0, 0);",
-					"const diffInMs = now - startOfYear;",
-					"const oneDayInMs = 1000 * 60 * 60 * 24;",
-					"const dayOfYear = Math.floor(diffInMs / oneDayInMs);",
-					"const ddd = String(dayOfYear).padStart(3, '0');",
-					"",
-					"// Get 24-hour format hour (HH)",
-					"const hh = String(now.getHours()).padStart(2, '0');",
-					"",
-					"// Combine into final RRN (ydddHH + stan)",
-					"const rrn = `${lastDigitOfYear}${ddd}${hh}${stan}`;",
-					"pm.collectionVariables.set(\"rrn\", rrn);",
-					"",
-					"// === 3. Get the localTransactionDateTime",
-					"",
-					"// Get the current date and time",
-					"",
-					"// Format to ISO string and remove the milliseconds/Z suffix",
-					"const formattedTimestamp = now.toISOString().split('.')[0];",
-					"",
-					"// Save to a variable",
-					"pm.collectionVariables.set(\"timestamp\", formattedTimestamp);"
+					""
 				]
 			}
 		},
@@ -1401,68 +1432,8 @@ Visa Direct.postman_collection.json
 	],
 	"variable": [
 		{
-			"key": "VISA_DIRECT_URL",
-			"value": "https://sandbox.api.visa.com"
-		},
-		{
-			"key": "REVERSE_PROXY_URL",
-			"value": "http://10.0.40.41:8211/visadirect"
-		},
-		{
-			"key": "ALTERNA_VD_URL",
+			"key": "BASE_URL",
 			"value": "http://10.0.40.41:8207"
-		},
-		{
-			"key": "BASIC_AUTH_USERNAME",
-			"value": "C0Z3WDQBO3J7CEPT4GKU21VEuDhhsQLFiMPGiF-Ob7nQon2_w"
-		},
-		{
-			"key": "BASIC_AUTH_PASSWORD",
-			"value": "B0U7I4Y2g8d1sy72R4HA8920cCXgJJx2uSP"
-		},
-		{
-			"key": "MLE_KEY_ID",
-			"value": "2ce4293f-5cdf-4215-afd8-ef045f2025b2"
-		},
-		{
-			"key": "AQUIRING_BIN",
-			"value": "408999"
-		},
-		{
-			"key": "ACQUIRER_COUNTRY_CODE",
-			"value": "840"
-		},
-		{
-			"key": "CARD_ACCEPTOR_ID_CODE",
-			"value": "111111"
-		},
-		{
-			"key": "CARD_ACCEPTOR_NAME",
-			"value": "ABC Corp"
-		},
-		{
-			"key": "CARD_ACCEPTOR_TERMINAL_ID",
-			"value": "TID-0001"
-		},
-		{
-			"key": "CARD_ACCEPTOR_CITY",
-			"value": "City Example"
-		},
-		{
-			"key": "CARD_ACCEPTOR_COUNTRY",
-			"value": "422"
-		},
-		{
-			"key": "stan",
-			"value": ""
-		},
-		{
-			"key": "rrn",
-			"value": ""
-		},
-		{
-			"key": "timestamp",
-			"value": ""
 		}
 	]
 }
