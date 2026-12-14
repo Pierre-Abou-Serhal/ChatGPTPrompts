@@ -1,10 +1,11 @@
 USE [Alterna.BRef];
 GO
 
-DECLARE @FromUtc datetime = DATEADD(HOUR, -1, GETUTCDATE());
+DECLARE @ToUtc datetime = '2026-12-12'
+DECLARE @FromUtc datetime = '2026-12-01'
 DECLARE @FromLogId bigint = NULL;
 DECLARE @Operation nvarchar(250) = NULL;
-DECLARE @RequestDirection nvarchar(50) = NULL;
+DECLARE @RequestDirection nvarchar(50) = 'Request';
 DECLARE @CustomerId int = NULL;
 
 DROP TABLE IF EXISTS #ActiveExternalUsers;
@@ -35,9 +36,11 @@ CREATE CLUSTERED INDEX IX_ActiveExternalUsers
         END COLLATE DATABASE_DEFAULT AS JsonNode
     FROM [Alterna.Logger].dbo.t_OSBLogs AS l
     WHERE (@FromUtc IS NULL OR l.LogDate >= @FromUtc)
+         AND (@ToUtc IS NULL OR l.LogDate <= @ToUtc)
       AND (@FromLogId IS NULL OR l.ID >= @FromLogId)
       AND (@Operation IS NULL OR l.Operation = @Operation)
       AND (@RequestDirection IS NULL OR l.RequestDirection = @RequestDirection)
+         AND RequestType = 'Proxy'
 
     UNION ALL
 
@@ -92,7 +95,7 @@ WHERE EXISTS
                 WHERE allowed.CustomerId = parsed.CustomerId
                   AND allowed.ExternalId = logged.ExternalId
             )
-      )
+     )
 )
 GROUP BY n.CorolationId
 OPTION (RECOMPILE, MAXRECURSION 0);
