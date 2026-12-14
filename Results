@@ -1,40 +1,83 @@
+-- NULL checks all customer IDs. Set to 1260165 to check that logged customer ID.
+DECLARE @CustomerId int = NULL;
+
+;WITH JsonNodes AS
+(
     SELECT
-         extUser.[Id] AS ExternalId
-        ,MIN(extUser.[Name]) AS ExternalUserName
-        ,c.[Id] AS CustomerId
-        ,c.Name1 AS CustomerName
-    FROM [dbo].[tblEbExternalUser] extUser
-    INNER JOIN dbo.tblCustomer c ON TRY_CAST(extUser.AllowedCustomer AS INT) = c.Id
-    WHERE
-        extUser.[Status] = 'ACTIVE'
-        AND extUser.AllowedCustomer = '1260165'
-    GROUP BY
-         extUser.[Id]
-        ,c.[Id]
-        ,c.Name1;
+        l.[ID] AS LogId,
+        l.[CorolationId],
+        CASE
+            WHEN ISJSON(l.[MsgJSON]) = 1 THEN l.[MsgJSON]
+            ELSE N'{}'
+        END COLLATE DATABASE_DEFAULT AS JsonNode
+    FROM dbo.t_OSBLogs AS l
+    WHERE l.[CorolationId] IS NOT NULL
+      AND l.[MsgJSON] IS NOT NULL
+    -- For a large table, add a LogDate filter here.
+    -- To check only inbound requests, add your RequestDirection filter here.
 
+    UNION ALL
 
+    SELECT
+        n.LogId,
+        n.[CorolationId],
+        child.[value] COLLATE DATABASE_DEFAULT
+    FROM JsonNodes AS n
+    CROSS APPLY OPENJSON(n.JsonNode) AS child
+    WHERE child.[type] IN (4, 5)  -- Array or object
+),
+FlaggedPairs AS
+(
+    SELECT
+        n.[CorolationId],
+        n.LogId,
+        customerProperty.[value] AS LoggedCustomerId,
+        externalProperty.[value] AS LoggedExternalId,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY n.[CorolationId]
+            ORDER BY n.LogId DESC
+        ) AS FlaggedPairNumber
+    FROM JsonNodes AS n
+    CROSS APPLY OPENJSON(n.JsonNode) AS customerProperty
+    CROSS APPLY OPENJSON(n.JsonNode) AS externalProperty
+    CROSS APPLY
+    (
+        VALUES
+        (
+            TRY_CONVERT(int, NULLIF(CONVERT(nvarchar(32),
+                CASE
+                    WHEN DATALENGTH(customerProperty.[value]) <= 64
+                    THEN customerProperty.[value]
+                END
+            ), N''))
+        )
+    ) AS parsed(CustomerId)
+    WHERE customerProperty.[key] COLLATE Latin1_General_100_CI_AS = N'customerId'
+      AND externalProperty.[key] COLLATE Latin1_General_100_CI_AS = N'externalId'
+      AND customerProperty.[type] IN (1, 2)  -- String or number
+      AND externalProperty.[type] IN (1, 2)
+      AND (@CustomerId IS NULL OR parsed.CustomerId = @CustomerId)
+      AND NOT EXISTS
+      (
+          SELECT 1
+          FROM dbo.tblEbExternalUser AS extUser
+          INNER JOIN dbo.tblCustomer AS c
+              ON c.[Id] = TRY_CAST(extUser.[AllowedCustomer] AS int)
+          WHERE extUser.[Status] = 'ACTIVE'
+            AND extUser.[AllowedCustomer] = CONVERT(varchar(11), parsed.CustomerId)
+            AND CONVERT(nvarchar(max), extUser.[Id]) COLLATE DATABASE_DEFAULT
+                = externalProperty.[value] COLLATE DATABASE_DEFAULT
+      )
+)
 SELECT
-	[ID]
-    ,[CorolationId]
-    ,[AppName]
-    ,[AppUser]
-    ,[LoggingEntity]
-    ,[RequestDirection]
-    ,[RequestType]
-    ,[Operation]
-    ,[Path]
-    ,[URL]
-    ,[ReservedOne]
-    ,[ReservedTwo]
-    ,[MsgXML]
-    ,[MsgJSON]
-    ,[LogDate]
-      ,[LogDateLocalTime]
-FROM t_OSBLogs
-WHERE CorolationId IN
-	(
-		SELECT DISTINCT CorolationId 
-		FROM t_OSBLogs
-	)
-ORDER BY 1 DESC;
+    l.*,
+    f.LogId AS ExampleFlaggedLogId,
+    f.LoggedCustomerId AS ExampleFlaggedCustomerId,
+    f.LoggedExternalId AS ExampleFlaggedExternalId
+FROM dbo.t_OSBLogs AS l
+INNER JOIN FlaggedPairs AS f
+    ON f.[CorolationId] = l.[CorolationId]
+   AND f.FlaggedPairNumber = 1
+ORDER BY l.[ID] DESC
+OPTION (MAXRECURSION 0);
