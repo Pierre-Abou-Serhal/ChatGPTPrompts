@@ -1,1 +1,40 @@
-https://developer.visa.com/api-reference/request-response-codes#action-code-new-value
+    SELECT
+         extUser.[Id] AS ExternalId
+        ,MIN(extUser.[Name]) AS ExternalUserName
+        ,c.[Id] AS CustomerId
+        ,c.Name1 AS CustomerName
+    FROM [dbo].[tblEbExternalUser] extUser
+    INNER JOIN dbo.tblCustomer c ON TRY_CAST(extUser.AllowedCustomer AS INT) = c.Id
+    WHERE
+        extUser.[Status] = 'ACTIVE'
+        AND extUser.AllowedCustomer = '1260165'
+    GROUP BY
+         extUser.[Id]
+        ,c.[Id]
+        ,c.Name1;
+
+
+SELECT
+	[ID]
+    ,[CorolationId]
+    ,[AppName]
+    ,[AppUser]
+    ,[LoggingEntity]
+    ,[RequestDirection]
+    ,[RequestType]
+    ,[Operation]
+    ,[Path]
+    ,[URL]
+    ,[ReservedOne]
+    ,[ReservedTwo]
+    ,[MsgXML]
+    ,[MsgJSON]
+    ,[LogDate]
+      ,[LogDateLocalTime]
+FROM t_OSBLogs
+WHERE CorolationId IN
+	(
+		SELECT DISTINCT CorolationId 
+		FROM t_OSBLogs
+	)
+ORDER BY 1 DESC;
