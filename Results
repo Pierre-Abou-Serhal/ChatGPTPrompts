@@ -1,83 +1,210 @@
--- NULL checks all customer IDs. Set to 1260165 to check that logged customer ID.
-DECLARE @CustomerId int = NULL;
-
-;WITH JsonNodes AS
+USE [Alterna.Logger]
+GO
+/****** Object:  Table [dbo].[t_OSBLogs]    Script Date: 12/14/2026 9:42:54 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[t_OSBLogs](
+	[ID] [bigint] IDENTITY(1,1) NOT NULL,
+	[CorolationId] [nvarchar](250) NOT NULL,
+	[AppName] [nvarchar](250) NOT NULL,
+	[AppUser] [nvarchar](250) NOT NULL,
+	[LoggingEntity] [nvarchar](50) NOT NULL,
+	[RequestDirection] [nvarchar](50) NOT NULL,
+	[RequestType] [nvarchar](100) NOT NULL,
+	[Operation] [nvarchar](250) NOT NULL,
+	[Path] [nvarchar](250) NOT NULL,
+	[URL] [nvarchar](250) NOT NULL,
+	[ReservedOne] [nvarchar](max) NOT NULL,
+	[ReservedTwo] [nvarchar](max) NOT NULL,
+	[MsgXML] [nvarchar](max) NOT NULL,
+	[MsgJSON] [nvarchar](max) NOT NULL,
+	[LogDate] [datetime] NOT NULL,
+	[LogDateLocalTime] [datetime] NOT NULL,
+ CONSTRAINT [PK_t_AlternaOSBLogs12345671] PRIMARY KEY NONCLUSTERED 
 (
-    SELECT
-        l.[ID] AS LogId,
-        l.[CorolationId],
-        CASE
-            WHEN ISJSON(l.[MsgJSON]) = 1 THEN l.[MsgJSON]
-            ELSE N'{}'
-        END COLLATE DATABASE_DEFAULT AS JsonNode
-    FROM dbo.t_OSBLogs AS l
-    WHERE l.[CorolationId] IS NOT NULL
-      AND l.[MsgJSON] IS NOT NULL
-    -- For a large table, add a LogDate filter here.
-    -- To check only inbound requests, add your RequestDirection filter here.
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 
-    UNION ALL
+GO
+SET ANSI_PADDING ON
 
-    SELECT
-        n.LogId,
-        n.[CorolationId],
-        child.[value] COLLATE DATABASE_DEFAULT
-    FROM JsonNodes AS n
-    CROSS APPLY OPENJSON(n.JsonNode) AS child
-    WHERE child.[type] IN (4, 5)  -- Array or object
-),
-FlaggedPairs AS
+GO
+/****** Object:  Index [IX_t_AlternaOSBLogs12345671]    Script Date: 12/14/2026 9:42:54 AM ******/
+CREATE NONCLUSTERED INDEX [IX_t_AlternaOSBLogs12345671] ON [dbo].[t_OSBLogs]
 (
-    SELECT
-        n.[CorolationId],
-        n.LogId,
-        customerProperty.[value] AS LoggedCustomerId,
-        externalProperty.[value] AS LoggedExternalId,
-        ROW_NUMBER() OVER
-        (
-            PARTITION BY n.[CorolationId]
-            ORDER BY n.LogId DESC
-        ) AS FlaggedPairNumber
-    FROM JsonNodes AS n
-    CROSS APPLY OPENJSON(n.JsonNode) AS customerProperty
-    CROSS APPLY OPENJSON(n.JsonNode) AS externalProperty
-    CROSS APPLY
-    (
-        VALUES
-        (
-            TRY_CONVERT(int, NULLIF(CONVERT(nvarchar(32),
-                CASE
-                    WHEN DATALENGTH(customerProperty.[value]) <= 64
-                    THEN customerProperty.[value]
-                END
-            ), N''))
-        )
-    ) AS parsed(CustomerId)
-    WHERE customerProperty.[key] COLLATE Latin1_General_100_CI_AS = N'customerId'
-      AND externalProperty.[key] COLLATE Latin1_General_100_CI_AS = N'externalId'
-      AND customerProperty.[type] IN (1, 2)  -- String or number
-      AND externalProperty.[type] IN (1, 2)
-      AND (@CustomerId IS NULL OR parsed.CustomerId = @CustomerId)
-      AND NOT EXISTS
-      (
-          SELECT 1
-          FROM dbo.tblEbExternalUser AS extUser
-          INNER JOIN dbo.tblCustomer AS c
-              ON c.[Id] = TRY_CAST(extUser.[AllowedCustomer] AS int)
-          WHERE extUser.[Status] = 'ACTIVE'
-            AND extUser.[AllowedCustomer] = CONVERT(varchar(11), parsed.CustomerId)
-            AND CONVERT(nvarchar(max), extUser.[Id]) COLLATE DATABASE_DEFAULT
-                = externalProperty.[value] COLLATE DATABASE_DEFAULT
-      )
-)
-SELECT
-    l.*,
-    f.LogId AS ExampleFlaggedLogId,
-    f.LoggedCustomerId AS ExampleFlaggedCustomerId,
-    f.LoggedExternalId AS ExampleFlaggedExternalId
-FROM dbo.t_OSBLogs AS l
-INNER JOIN FlaggedPairs AS f
-    ON f.[CorolationId] = l.[CorolationId]
-   AND f.FlaggedPairNumber = 1
-ORDER BY l.[ID] DESC
-OPTION (MAXRECURSION 0);
+	[AppName] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+
+GO
+/****** Object:  Index [IX_t_AlternaOSBLogs12345671_1]    Script Date: 12/14/2026 9:42:54 AM ******/
+CREATE NONCLUSTERED INDEX [IX_t_AlternaOSBLogs12345671_1] ON [dbo].[t_OSBLogs]
+(
+	[Operation] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+
+GO
+/****** Object:  Index [IX_t_OSBLogs_CorolationId]    Script Date: 12/14/2026 9:42:54 AM ******/
+CREATE NONCLUSTERED INDEX [IX_t_OSBLogs_CorolationId] ON [dbo].[t_OSBLogs]
+(
+	[CorolationId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+/****** Object:  FullTextIndex     Script Date: 12/14/2026 9:42:54 AM ******/
+CREATE FULLTEXT INDEX ON [dbo].[t_OSBLogs](
+[MsgJSON] LANGUAGE 'English')
+KEY INDEX [PK_t_AlternaOSBLogs12345671]ON ([FTSOSB], FILEGROUP [PRIMARY])
+WITH (CHANGE_TRACKING = AUTO, STOPLIST = SYSTEM)
+
+
+GO
+ALTER TABLE [dbo].[t_OSBLogs] ADD  CONSTRAINT [DF_t_AlternaOSBLogs_LogDate12345671]  DEFAULT (getutcdate()) FOR [LogDate]
+GO
+ALTER TABLE [dbo].[t_OSBLogs] ADD  DEFAULT (getdate()) FOR [LogDateLocalTime]
+GO
+
+
+
+USE [Alterna.BRef]
+GO
+/****** Object:  Table [dbo].[tblCustomer]    Script Date: 12/14/2026 9:44:48 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblCustomer](
+	[id] [int] NOT NULL,
+	[Name1] [nvarchar](255) NULL,
+	[AccountOfficer] [nvarchar](255) NULL,
+	[Industry] [int] NULL,
+	[Target] [int] NULL,
+	[CompanyBook] [nvarchar](255) NULL,
+	[GivenNames] [nvarchar](255) NULL,
+	[Gender] [nvarchar](50) NULL,
+	[DateOfBirth] [int] NULL,
+	[MaritalStatus] [nvarchar](50) NULL,
+	[Sms1] [nvarchar](255) NULL,
+	[Occupation] [int] NULL,
+	[CustomerSince] [int] NULL,
+	[FatherName] [nvarchar](255) NULL,
+	[MoFirstName] [nvarchar](255) NULL,
+	[MoLastName] [nvarchar](255) NULL,
+	[AddCustType] [nvarchar](255) NULL,
+	[PostingRestrict] [nvarchar](255) NULL,
+	[PostingRestrict2] [nvarchar](255) NULL,
+	[Sector] [int] NULL,
+	[TownCountry] [nvarchar](255) NULL,
+	[Country] [nvarchar](255) NULL,
+	[Address] [nvarchar](255) NULL,
+	[Residence] [nvarchar](255) NULL,
+	[City] [nvarchar](35) NULL,
+	[CusCity] [int] NULL,
+	[SgbJoiRelTyp] [nvarchar](255) NULL,
+	[FamilyName] [nvarchar](50) NULL,
+	[Email1] [nvarchar](50) NULL,
+	[LbmbAreaCode] [nvarchar](3) NULL,
+	[LbmbMobilenb] [nvarchar](9) NULL,
+	[MCntryCode] [nvarchar](255) NULL,
+	[RelationCode] [int] NULL,
+	[RelCustomer] [int] NULL,
+ CONSTRAINT [PK__tblCusto__3213E83F3E26C2E0] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 90) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+/****** Object:  Table [dbo].[tblEbExternalUser]    Script Date: 12/14/2026 9:44:48 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[tblEbExternalUser](
+	[Id] [nvarchar](255) NOT NULL,
+	[Name] [nvarchar](255) NOT NULL,
+	[Customer] [nvarchar](255) NOT NULL,
+	[PasswordReview] [nvarchar](255) NOT NULL,
+	[Company] [nvarchar](255) NOT NULL,
+	[Channel] [nvarchar](255) NOT NULL,
+	[Status] [nvarchar](255) NOT NULL,
+	[StatusChangeReason] [nvarchar](255) NOT NULL,
+	[TCAccepted] [nvarchar](255) NOT NULL,
+	[ProductLine] [nvarchar](255) NOT NULL,
+	[Arrangement] [nvarchar](255) NOT NULL,
+	[AllowedCustomer] [nvarchar](255) NOT NULL,
+	[ChannelPermission] [nvarchar](255) NOT NULL,
+	[StartDate] [nvarchar](255) NOT NULL,
+	[StartTime] [nvarchar](255) NOT NULL,
+	[EndTime] [nvarchar](255) NOT NULL,
+	[DateLastUse] [nvarchar](255) NOT NULL,
+	[UseDuration] [nvarchar](255) NOT NULL,
+	[TimeLastUse] [nvarchar](255) NOT NULL,
+	[UserType] [nvarchar](255) NOT NULL,
+	[ExternalReference] [nvarchar](255) NOT NULL,
+	[LoginMethod] [nvarchar](255) NOT NULL,
+	[MemorableData] [nvarchar](255) NOT NULL,
+	[AutUpdServer] [nvarchar](255) NOT NULL,
+	[AutUpdStatus] [nvarchar](255) NOT NULL,
+	[AutUpdDate] [nvarchar](255) NOT NULL,
+	[AuthenticationType] [nvarchar](255) NOT NULL,
+	[Password] [nvarchar](255) NOT NULL,
+	[PasswChangeDate] [nvarchar](255) NOT NULL,
+	[AttemptsSince] [nvarchar](255) NOT NULL,
+	[LdapId] [nvarchar](255) NOT NULL,
+	[LdapDn] [nvarchar](255) NOT NULL,
+	[UpdateAuthPin] [nvarchar](255) NOT NULL,
+	[UpdateAuthPw] [nvarchar](255) NOT NULL,
+	[UpdateCustData] [nvarchar](255) NOT NULL,
+	[AuthServUserId] [nvarchar](255) NOT NULL,
+	[Attributes] [nvarchar](255) NOT NULL,
+	[TxnSign] [nvarchar](255) NOT NULL,
+	[Salt] [nvarchar](255) NOT NULL,
+	[SignOnRtn] [nvarchar](255) NOT NULL,
+	[Language] [nvarchar](255) NOT NULL,
+	[DateFormat] [nvarchar](255) NOT NULL,
+	[Reserved05] [nvarchar](255) NOT NULL,
+	[Reserved04] [nvarchar](255) NOT NULL,
+	[Reserved03] [nvarchar](255) NOT NULL,
+	[Reserved02] [nvarchar](255) NOT NULL,
+	[Reserved01] [nvarchar](255) NOT NULL,
+	[LocalRef] [nvarchar](255) NOT NULL,
+	[OverrideText] [nvarchar](255) NOT NULL,
+	[RecordStatus] [nvarchar](255) NOT NULL,
+	[CurrNo] [nvarchar](255) NOT NULL,
+	[Inputter] [nvarchar](4000) NOT NULL,
+	[DateTime] [nvarchar](4000) NOT NULL,
+	[Authoriser] [nvarchar](255) NOT NULL,
+	[CoCode] [nvarchar](255) NOT NULL,
+	[DeptCode] [nvarchar](255) NOT NULL,
+	[AuditorCode] [nvarchar](255) NOT NULL,
+	[AuditDateTime] [nvarchar](255) NOT NULL,
+	[ExtRef] [nvarchar](255) NOT NULL,
+	[SgbAllowBulk] [nvarchar](255) NOT NULL,
+	[SystemDate] [int] NOT NULL
+) ON [PRIMARY]
+
+GO
+SET ANSI_PADDING ON
+
+GO
+/****** Object:  Index [Ix_tblEbExternalUser_1]    Script Date: 12/14/2026 9:44:48 AM ******/
+CREATE NONCLUSTERED INDEX [Ix_tblEbExternalUser_1] ON [dbo].[tblEbExternalUser]
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 90) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+
+GO
+/****** Object:  Index [IX_tblEbExternalUser_AllowedCustomer]    Script Date: 12/14/2026 9:44:48 AM ******/
+CREATE NONCLUSTERED INDEX [IX_tblEbExternalUser_AllowedCustomer] ON [dbo].[tblEbExternalUser]
+(
+	[AllowedCustomer] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 90) ON [PRIMARY]
+GO
