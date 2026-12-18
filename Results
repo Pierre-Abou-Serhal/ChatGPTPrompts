@@ -1,1 +1,1908 @@
-=IF(SUBSTITUTE(SUBSTITUTE(CLEAN(A2)," ",""),UNICHAR(160),"")=SUBSTITUTE(SUBSTITUTE(CLEAN(B2)," ",""),UNICHAR(160),""),"Equal","Different")
+### REPO ARCHIVE ###
+<<<FILE_START|TEXT|.gitignore>>>
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+.idea/
+<<<FILE_END>>>
+<<<FILE_START|TEXT|global.json>>>
+{
+  "sdk": {
+    "version": "8.0.0",
+    "rollForward": "latestMinor",
+    "allowPrerelease": false
+  }
+}
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger.sln>>>
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Logger", "Logger\Logger.csproj", "{F920F18D-2DDE-402E-878F-854B117ED025}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BLL", "BLL\BLL.csproj", "{470E44AA-ADB1-416E-ABB3-12D52902D639}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAL", "DAL\DAL.csproj", "{F893B612-2593-47AF-89DB-651C5D8A9F5B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NLogUtil", "NLogUtil\NLogUtil.csproj", "{6B53C212-090E-4A35-A425-B14A29655498}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F920F18D-2DDE-402E-878F-854B117ED025}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F920F18D-2DDE-402E-878F-854B117ED025}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F920F18D-2DDE-402E-878F-854B117ED025}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F920F18D-2DDE-402E-878F-854B117ED025}.Release|Any CPU.Build.0 = Release|Any CPU
+		{470E44AA-ADB1-416E-ABB3-12D52902D639}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{470E44AA-ADB1-416E-ABB3-12D52902D639}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{470E44AA-ADB1-416E-ABB3-12D52902D639}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{470E44AA-ADB1-416E-ABB3-12D52902D639}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F893B612-2593-47AF-89DB-651C5D8A9F5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F893B612-2593-47AF-89DB-651C5D8A9F5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F893B612-2593-47AF-89DB-651C5D8A9F5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F893B612-2593-47AF-89DB-651C5D8A9F5B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B53C212-090E-4A35-A425-B14A29655498}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B53C212-090E-4A35-A425-B14A29655498}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B53C212-090E-4A35-A425-B14A29655498}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B53C212-090E-4A35-A425-B14A29655498}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger.sln.DotSettings.user>>>
+﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AActionMethodExecutor_002Ecs_002Fl_003AC_0021_003FUsers_003Fpabouserhal_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E3_003Fresharper_002Dhost_003FSourcesCache_003F294078ecfce6fdb942ecfee089f09717de7a6fcfe5efd9fdb6f4f93c0fb4813_003FActionMethodExecutor_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AAsyncValueTaskMethodBuilderT_002Ecs_002Fl_003AC_0021_003FUsers_003Fpabouserhal_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E3_003Fresharper_002Dhost_003FSourcesCache_003F1e8feaadf5c3fa14d36ea2a638c432a2e1a47b7837d8b83d88303c5d9c15cf_003FAsyncValueTaskMethodBuilderT_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ALogger_002Ecs_002Fl_003AC_0021_003FUsers_003Fpabouserhal_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E3_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003Fd7b19b5babc444d5a6c8fcc11251107ae8c00_003F65_003F48ebc1a0_003FLogger_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AXDocument_002Ecs_002Fl_003AC_0021_003FUsers_003Fpabouserhal_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E3_003Fresharper_002Dhost_003FSourcesCache_003Ff159e8fe3b682f3e99231ed5c5c7d352eb3b1c9f36c997df82a1b786444dde_003FXDocument_002Ecs/@EntryIndexedValue">ForceIncluded</s:String></wpf:ResourceDictionary>
+<<<FILE_END>>>
+<<<FILE_START|TEXT|BLL/BLL.cs>>>
+﻿using System.Xml.Linq;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace BLL;
+
+
+public class BLL(IOptionsMonitor<AppConfig> optionsMonitor)
+{
+    public async Task CallProcedureAsync(ParamsCallProcedure callParams)
+    {
+        var isError = false;
+
+        AppConfig currentOptions = optionsMonitor.CurrentValue;
+        List<MaskRule> rules = GetEffectiveRules(currentOptions.Masking.Rules, callParams.Operation);
+
+        if (callParams.MsgXML != "N/A")
+        {
+            try
+            {
+                var xdoc = XDocument.Parse(callParams.MsgXML);
+                // var root = RemoveAllNamespaces(xdoc.Root!);
+
+                // Mask XML
+                var maskedXml = XmlMasker.MaskXml(xdoc.Root!.ToString(SaveOptions.DisableFormatting), rules);
+                callParams.MsgXML = maskedXml;
+
+                // Recompute JSON from masked XML (so JSON matches what was logged)
+                var maskedRoot = RemoveAllNamespaces(XDocument.Parse(maskedXml).Root!);
+                callParams.MsgJSON = JsonConvert.SerializeXNode(maskedRoot, Formatting.Indented, true);
+
+                // If you also want to apply JSON-only rules (when MsgJSON comes from elsewhere), do:
+                callParams.MsgJSON = JsonMasker.MaskJson(callParams.MsgJSON, rules);
+            }
+            catch (Exception ex)
+            {
+                isError = true;
+                callParams.MsgJSON = ex.Message + "\n" + ex.StackTrace;
+            }
+        }
+        else
+        {
+            // if MsgJSON is populated independently sometimes:
+            callParams.MsgJSON = JsonMasker.MaskJson(callParams.MsgJSON, rules);
+        }
+
+        DAL.DAL.AppConfig dalOptions = new()
+        {
+            ConnectionString = currentOptions.ConnectionString,
+            InfoLogSp = currentOptions.InfoLogSp,
+            ErrorLogSp = currentOptions.ErrorLogSp,
+            InternalLogSp = currentOptions.InternalLogSp,
+            FileLogs = currentOptions.FileLogs
+        };
+
+        DAL.DAL dal = new(dalOptions);
+
+        if (!isError)
+            await dal.DatabaseLogAsync(
+                callParams.CorolationId,
+                callParams.AppName,
+                callParams.AppUser,
+                callParams.LoggingEntity,
+                callParams.RequestDirection,
+                callParams.RequestType,
+                callParams.Operation,
+                callParams.Path,
+                callParams.URL,
+                callParams.ReservedOne,
+                callParams.ReservedTwo,
+                callParams.MsgXML,
+                callParams.MsgJSON,
+                callParams.ErrorCode,
+                callParams.IsError
+            );
+        else
+            await dal.InternalErrorLogAsync(
+                callParams.CorolationId,
+                callParams.AppName,
+                callParams.AppUser,
+                callParams.LoggingEntity,
+                callParams.RequestDirection,
+                callParams.RequestType,
+                callParams.Operation,
+                callParams.Path,
+                callParams.URL,
+                callParams.ReservedOne,
+                callParams.ReservedTwo,
+                callParams.MsgXML,
+                callParams.MsgJSON,
+                "XML Parsing Error",
+                callParams.MsgJSON
+            );
+    }
+
+    private static XElement RemoveAllNamespaces(XElement element)
+    {
+        if (element.HasElements)
+            return new XElement(element.Name.LocalName,
+                element.Elements().Select(RemoveAllNamespaces),
+                element.Attributes().Where(a => !a.IsNamespaceDeclaration));
+
+        return new XElement(element.Name.LocalName,
+            element.Attributes().Where(a => !a.IsNamespaceDeclaration),
+            element.Value);
+    }
+    
+    private static List<MaskRule> GetEffectiveRules(List<MaskRule> allRules, string? requestOperation)
+    {
+        requestOperation ??= string.Empty;
+
+        Boolean MatchesOperation(MaskRule r)
+            => r.Operations == null || r.Operations.Count == 0
+                                    || r.Operations.Any(op => string.Equals(op, requestOperation, StringComparison.OrdinalIgnoreCase));
+
+        // 1) Keep only rules that match the request operation (or have no operation filter)
+        var applicable = allRules.Where(MatchesOperation).ToList();
+
+        // 2) If there is an operation-scoped rule for a Path, remove the generic rule with the same Path
+        var opSpecificPaths = new HashSet<string>(
+            allRules
+                .Where(r => r.Operations is { Count: > 0 } && MatchesOperation(r))
+                .Select(r => r.Path),
+            StringComparer.OrdinalIgnoreCase);
+
+        applicable.RemoveAll(r =>
+            (r.Operations == null || r.Operations.Count == 0) &&
+            opSpecificPaths.Contains(r.Path));
+
+        return applicable;
+    }
+}
+
+
+public class AppConfig
+{
+    public String ConnectionString { get; init; } = String.Empty;
+    public String InfoLogSp { get; set; } = "usp_LogInfo";
+    public String ErrorLogSp { get; set; } = "usp_LogError";
+    public String InternalLogSp { get; set; } = "usp_LogInternal";
+    public String FileLogs { get; init; } = "InternalLogFallBack.txt";
+    
+    public MaskingOptions Masking { get; init; } = new();
+}
+
+public class MaskingOptions
+{
+    public List<MaskRule> Rules { get; init; } = [];
+}
+
+public class MaskRule
+{
+    public String Path { get; init; } = "";
+    public String Replacement { get; init; } = "***";
+    public Int64? KeepLast { get; init; } = null;     // e.g. 4
+    public String MaskChar { get; init; } = "*";      // optional
+    public List<String>? Operations { get; init; } = null;
+}
+
+/// <summary>
+///     Represents the parameters required to execute the logging stored procedure.
+/// </summary>
+public class ParamsCallProcedure
+{
+    public required String CorolationId { get; set; }
+    public required String AppName { get; set; }
+    public required String AppUser { get; set; }
+    public required String LoggingEntity { get; set; }
+    public String RequestDirection { get; set; } = "N/A";
+    public String RequestType { get; set; } = "N/A";
+    public String Operation { get; set; } = "N/A";
+    public String Path { get; set; } = "N/A";
+    public String URL { get; set; } = "N/A";
+    public String ReservedOne { get; set; } = "N/A";
+    public String ReservedTwo { get; set; } = "N/A";
+    public String MsgXML { get; set; } = "N/A";
+    public String MsgJSON { get; set; } = "N/A";
+    public String? ErrorCode { get; set; } = null;
+    public Boolean IsError { get; set; } = false;
+}
+
+
+#region Mask properties
+internal readonly record struct PathToken(String Name, Int32? Index, Boolean AllItems);
+
+internal static class MaskPath
+{
+    public static List<PathToken> Parse(String path)
+    {
+        var parts = path.Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        var tokens = new List<PathToken>(parts.Length);
+        foreach (var part in parts)
+        {
+            if (part.StartsWith("@"))
+            {
+                tokens.Add(new PathToken(part, null, false));
+                continue;
+            }
+
+            var open = part.IndexOf('[');
+            if (open < 0)
+            {
+                tokens.Add(new PathToken(part, null, false));
+                continue;
+            }
+
+            var close = part.IndexOf(']', open + 1);
+            if (close < 0) throw new FormatException($"Invalid path token: {part}");
+
+            var name = part[..open];
+            var idxText = part[(open + 1)..close];
+
+            if (idxText == "*" || idxText == "")
+            {
+                tokens.Add(new PathToken(name, null, true));
+            }
+            else if (Int32.TryParse(idxText, out var idx))
+            {
+                tokens.Add(new PathToken(name, idx, false));
+            }
+            else
+            {
+                throw new FormatException($"Invalid array index in token: {part}");
+            }
+        }
+
+        return tokens;
+    }
+}
+
+public static class JsonMasker
+{
+    public static String MaskJson(String json, IEnumerable<MaskRule> rules)
+    {
+        if (String.IsNullOrWhiteSpace(json) || json == "N/A") return json;
+
+        var root = JToken.Parse(json);
+
+        foreach (var rule in rules)
+        {
+            ApplyRule(root, rule);
+        }
+
+        return root.ToString(Formatting.Indented);
+    }
+
+    private static void ApplyRule(JToken root, MaskRule rule)
+    {
+        if (String.IsNullOrWhiteSpace(rule.Path)) return;
+
+        if (!rule.Path.Contains('.') && !rule.Path.Contains('[') && !rule.Path.StartsWith("**.", StringComparison.Ordinal))
+        {
+            MaskAllPropertiesNamed(root, rule.Path, rule);
+            return;
+        }
+
+        if (rule.Path.StartsWith("**.", StringComparison.Ordinal))
+        {
+            var trimmed = rule.Path[3..]; // remove "**."
+            var tokens = MaskPath.Parse(trimmed);
+            ApplyTokensFromAnywhere(root, tokens, rule);
+            return;
+        }
+
+        var normalTokens = MaskPath.Parse(rule.Path);
+        ApplyTokens(root, normalTokens, 0, rule);
+    }
+
+    private static void ApplyTokens(JToken current, List<PathToken> tokens, Int32 i, MaskRule rule)
+    {
+        if (i >= tokens.Count)
+        {
+            ReplaceValue(current, rule);
+            return;
+        }
+
+        var t = tokens[i];
+
+        if (current is JObject obj)
+        {
+            if (!obj.TryGetValue(t.Name, out var child))
+                return;
+
+            HandleChild(child, tokens, i, rule, t);
+            return;
+        }
+
+        if (current is JArray arr)
+        {
+            foreach (var item in arr)
+                ApplyTokens(item, tokens, i, rule);
+        }
+    }
+
+    private static void ApplyTokensFromAnywhere(JToken root, List<PathToken> tokens, MaskRule rule)
+    {
+        ApplyTokens(root, tokens, 0, rule);
+
+        foreach (var node in root.DescendantsAndSelfJson())
+        {
+            if (node is JObject || node is JArray)
+                ApplyTokens(node, tokens, 0, rule);
+        }
+    }
+
+    private static IEnumerable<JToken> DescendantsAndSelfJson(this JToken node)
+    {
+        yield return node;
+        foreach (var child in node.Children())
+        foreach (var d in child.DescendantsAndSelfJson())
+            yield return d;
+    }
+    
+    private static void HandleChild(JToken child, List<PathToken> tokens, Int32 i, MaskRule rule, PathToken t)
+    {
+        if (t.AllItems)
+        {
+            if (child is JArray a)
+                foreach (var item in a) ApplyTokens(item, tokens, i + 1, rule);
+            return;
+        }
+
+        if (t.Index is not null)
+        {
+            if (child is JArray a && t.Index.Value >= 0 && t.Index.Value < a.Count)
+                ApplyTokens(a[t.Index.Value]!, tokens, i + 1, rule);
+            return;
+        }
+
+        ApplyTokens(child, tokens, i + 1, rule);
+    }
+
+    private static void ReplaceValue(JToken token, MaskRule rule)
+    {
+        if (token is JValue v)
+        {
+            var currentText = v.Value?.ToString();
+            v.Value = ApplyRuleToText(currentText, rule);
+            return;
+        }
+
+        if (token.Parent is JProperty p)
+        {
+            var currentText = p.Value?.ToString();
+            p.Value = ApplyRuleToText(currentText, rule);
+        }
+    }
+
+    private static void MaskAllPropertiesNamed(JToken root, String propName, MaskRule rule)
+    {
+        switch (root)
+        {
+            case JObject obj:
+            {
+                foreach (var property in obj.Properties().ToList())
+                {
+                    if (String.Equals(property.Name, propName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var currentText = property.Value?.ToString();
+                        property.Value = ApplyRuleToText(currentText, rule);
+                    }
+                    else
+                    {
+                        MaskAllPropertiesNamed(property.Value, propName, rule);
+                    }
+                }
+                break;
+            }
+
+            case JArray arr:
+            {
+                foreach (var item in arr)
+                    MaskAllPropertiesNamed(item, propName, rule);
+                break;
+            }
+        }
+    }
+    
+    private static String MaskKeepLast(String input, Int32 keepLast, Char maskChar)
+    {
+        if (input is null) return String.Empty;
+
+        // Normalize
+        if (keepLast < 0) keepLast = 0;
+
+        // If keepLast == 0 => mask everything
+        if (keepLast == 0)
+            return new String(maskChar, input.Length);
+
+        // Mask anyway even if shorter:
+        if (input.Length <= keepLast)
+            return new String(maskChar, input.Length);
+
+        // Normal case
+        return new String(maskChar, input.Length - keepLast) + input[^keepLast..];
+    }
+
+    private static String ApplyRuleToText(String? currentText, MaskRule rule)
+    {
+        if (currentText is null) return rule.Replacement;
+
+        if (rule.KeepLast is > 0)
+        {
+            Char maskChar = !String.IsNullOrEmpty(rule.MaskChar) ? rule.MaskChar[0] : '*';
+            return MaskKeepLast(currentText, (Int32)rule.KeepLast.Value, maskChar);
+        }
+
+        return rule.Replacement;
+    }
+}
+
+public static class XmlMasker
+{
+    public static String MaskXml(String xml, IEnumerable<MaskRule> rules)
+    {
+        if (String.IsNullOrWhiteSpace(xml) || xml == "N/A") return xml;
+
+        var doc = XDocument.Parse(xml);
+        if (doc.Root is null) return xml;
+
+        foreach (var rule in rules)
+        {
+            ApplyRule(doc.Root, rule);
+        }
+
+        return doc.ToString(SaveOptions.DisableFormatting);
+    }
+
+    private static void ApplyRule(XElement root, MaskRule rule)
+    {
+        if (String.IsNullOrWhiteSpace(rule.Path)) return;
+
+        var originalPath = rule.Path;
+        var path = originalPath;
+
+        // match anywhere
+        var isAnywhere = path.StartsWith("**.", StringComparison.Ordinal);
+        if (isAnywhere)
+            path = path[3..];
+
+        // attribute-only rule like "@id"
+        if (path.StartsWith("@", StringComparison.Ordinal) &&
+            !path.Contains('.') && !path.Contains('['))
+        {
+            var attrName = path[1..]; // remove '@'
+
+            foreach (var el in root.DescendantsAndSelf())
+            {
+                var attr = el.Attribute(attrName);
+                if (attr is not null)
+                    attr.Value = ApplyRuleToText(attr.Value, rule);
+            }
+
+            return;
+        }
+
+        // element-only rule
+        if (!path.Contains('.') && !path.Contains('[') && !path.StartsWith("@", StringComparison.Ordinal))
+        {
+            foreach (var el in root.DescendantsAndSelf().Where(e =>
+                         String.Equals(e.Name.LocalName, path, StringComparison.OrdinalIgnoreCase)))
+            {
+                el.Value = ApplyRuleToText(el.Value, rule);
+            }
+            return;
+        }
+
+        var tokens = MaskPath.Parse(path);
+
+        // If original rule started with "**.", try applying from every node
+        if (isAnywhere)
+        {
+            foreach (var start in root.DescendantsAndSelf())
+                ApplyTokens(start, tokens, 0, rule);
+
+            return;
+        }
+
+        ApplyTokens(root, tokens, 0, rule);
+    }
+
+    private static void ApplyTokens(XElement current, List<PathToken> tokens, int i, MaskRule rule)
+    {
+        if (i >= tokens.Count)
+        {
+            // We reached the target element
+            current.Value = ApplyRuleToText(current.Value, rule);
+            return;
+        }
+
+        var t = tokens[i];
+
+        // 1) Attribute support: token like "@id"
+        if (t.Name.StartsWith("@", StringComparison.Ordinal))
+        {
+            var attrName = t.Name[1..];
+
+            // Match attribute by LocalName (namespace-safe)
+            var attr = current.Attributes()
+                .FirstOrDefault(a => string.Equals(a.Name.LocalName, attrName, StringComparison.OrdinalIgnoreCase));
+
+            if (attr is not null)
+                attr.Value = ApplyRuleToText(attr.Value, rule);
+
+            return;
+        }
+
+        // 2) If the current element itself matches this token, consume it and continue.
+        if (string.Equals(current.Name.LocalName, t.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            ApplyTokens(current, tokens, i + 1, rule);
+            return;
+        }
+
+        // 3) Find matching child elements by LocalName (namespace-safe)
+        var matches = current.Elements()
+            .Where(e => string.Equals(e.Name.LocalName, t.Name, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (matches.Count == 0) return;
+
+        // 4) Handle [*] (all items)
+        if (t.AllItems)
+        {
+            foreach (var m in matches)
+                ApplyTokens(m, tokens, i + 1, rule);
+            return;
+        }
+
+        // 5) Handle [index]
+        if (t.Index is not null)
+        {
+            var idx = t.Index.Value;
+            if (idx >= 0 && idx < matches.Count)
+                ApplyTokens(matches[idx], tokens, i + 1, rule);
+            return;
+        }
+
+        // 6) Normal step (apply to all matches)
+        foreach (var m in matches)
+            ApplyTokens(m, tokens, i + 1, rule);
+    }
+
+    private static String MaskKeepLast(String input, Int32 keepLast, Char maskChar)
+    {
+        if (input is null) return String.Empty;
+
+        // Normalize
+        if (keepLast < 0) keepLast = 0;
+
+        // If keepLast == 0 => mask everything
+        if (keepLast == 0)
+            return new String(maskChar, input.Length);
+
+        // Mask anyway even if shorter:
+        if (input.Length <= keepLast)
+            return new String(maskChar, input.Length);
+
+        // Normal case
+        return new String(maskChar, input.Length - keepLast) + input[^keepLast..];
+    }
+
+    private static String ApplyRuleToText(String? currentText, MaskRule rule)
+    {
+        if (currentText is null) return rule.Replacement;
+
+        if (rule.KeepLast is > 0)
+        {
+            var maskChar = !String.IsNullOrEmpty(rule.MaskChar) ? rule.MaskChar[0] : '*';
+            return MaskKeepLast(currentText, (Int32)rule.KeepLast.Value, maskChar);
+        }
+
+        return rule.Replacement;
+    }
+}
+
+#endregion
+<<<FILE_END>>>
+<<<FILE_START|TEXT|BLL/BLL.csproj>>>
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\DAL\DAL.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.2" />
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    </ItemGroup>
+
+</Project>
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|DAL/DAL.cs>>>
+﻿using System.Data;
+using Dapper;
+using Microsoft.Data.SqlClient;
+
+namespace DAL;
+
+public class DAL(DAL.AppConfig options)
+{
+    private readonly string _connectionString = options.ConnectionString ??
+                                                throw new ArgumentNullException(nameof(options.ConnectionString));
+    private readonly string _errorLogSp = options.ErrorLogSp;
+    private readonly string _fileLogs = options.FileLogs;
+    private readonly string _infoLogSp = options.InfoLogSp;
+    private readonly string _internalLogSp = options.InternalLogSp;
+
+    public async Task DatabaseLogAsync(
+        string CorolationId,
+        string AppName,
+        string AppUser,
+        string LoggingEntity,
+        string RequestDirection,
+        string RequestType,
+        string Operation,
+        string Path,
+        string URL,
+        string ReservedOne,
+        string ReservedTwo,
+        string MsgXML,
+        string MsgJSON,
+        string? ErrorCode,
+        bool IsError)
+    {
+        var storedProcedure = IsError ? _errorLogSp : _infoLogSp;
+        var parameters = GetDynamicParameters(
+            CorolationId, AppName, AppUser, LoggingEntity, RequestDirection, RequestType,
+            Operation, Path, URL, ReservedOne, ReservedTwo, MsgXML, MsgJSON, ErrorCode, IsError);
+
+        try
+        {
+            await using SqlConnection db = new(_connectionString);
+            await db.ExecuteAsync(storedProcedure, parameters, commandType: CommandType.StoredProcedure);
+        }
+        catch (Exception ex)
+        {
+            await InternalErrorLogAsync(
+                CorolationId, AppName, AppUser, LoggingEntity, RequestDirection, RequestType,
+                Operation, Path, URL, ReservedOne, ReservedTwo, MsgXML, MsgJSON, ex.Message,
+                ex.StackTrace ?? string.Empty);
+        }
+    }
+
+    public async Task InternalErrorLogAsync(
+        string CorolationId,
+        string AppName,
+        string AppUser,
+        string LoggingEntity,
+        string RequestDirection,
+        string RequestType,
+        string Operation,
+        string Path,
+        string URL,
+        string ReservedOne,
+        string ReservedTwo,
+        string MsgXML,
+        string MsgJSON,
+        string InternalErrorMessage,
+        string InternalErrorMessageStackTrace)
+    {
+        var parameters = GetDynamicParameters(
+            CorolationId, AppName, AppUser, LoggingEntity, RequestDirection, RequestType,
+            Operation, Path, URL, ReservedOne, ReservedTwo, MsgXML, MsgJSON, "500", true);
+
+        parameters.Add("InternalErrorMessage", InternalErrorMessage, DbType.String, ParameterDirection.Input);
+        parameters.Add("InternalErrorMessageStackTrace", InternalErrorMessageStackTrace, DbType.String,
+            ParameterDirection.Input);
+
+        try
+        {
+            await using SqlConnection db = new(_connectionString);
+            await db.ExecuteAsync(_internalLogSp, parameters, commandType: CommandType.StoredProcedure);
+        }
+        catch (Exception secondEx)
+        {
+            // Critical failure; log everything to a JSON file
+            LogCriticalFailureToTextFile(
+                CorolationId, AppName, AppUser, LoggingEntity, RequestDirection, RequestType,
+                Operation, Path, URL, ReservedOne, ReservedTwo, MsgXML, MsgJSON,
+                InternalErrorMessage, InternalErrorMessageStackTrace,
+                secondEx.Message, secondEx.StackTrace ?? string.Empty);
+        }
+    }
+
+    private void LogCriticalFailureToTextFile(
+        string CorolationId,
+        string AppName,
+        string AppUser,
+        string LoggingEntity,
+        string RequestDirection,
+        string RequestType,
+        string Operation,
+        string Path,
+        string URL,
+        string ReservedOne,
+        string ReservedTwo,
+        string MsgXML,
+        string MsgJSON,
+        string InternalErrorMessage,
+        string InternalErrorMessageStackTrace,
+        string SecondInternalErrorMessage,
+        string SecondInternalErrorStackTrace)
+    {
+        using StreamWriter writer = new(_fileLogs, true);
+
+        writer.WriteLine("===== Critical Failure =====");
+        writer.WriteLine($"Timestamp: {DateTime.UtcNow:o}");
+        writer.WriteLine($"CorolationId: {CorolationId}");
+        writer.WriteLine($"AppName: {AppName}");
+        writer.WriteLine($"AppUser: {AppUser}");
+        writer.WriteLine($"LoggingEntity: {LoggingEntity}");
+        writer.WriteLine($"RequestDirection: {RequestDirection}");
+        writer.WriteLine($"RequestType: {RequestType}");
+        writer.WriteLine($"Operation: {Operation}");
+        writer.WriteLine($"Path: {Path}");
+        writer.WriteLine($"URL: {URL}");
+        writer.WriteLine($"ReservedOne: {ReservedOne}");
+        writer.WriteLine($"ReservedTwo: {ReservedTwo}");
+        writer.WriteLine("");
+        writer.WriteLine($"MsgXML: {MsgXML}");
+        writer.WriteLine("");
+        writer.WriteLine($"MsgJSON: {MsgJSON}");
+        writer.WriteLine("");
+        writer.WriteLine("===\n");
+        writer.WriteLine($"InternalErrorMessage: {InternalErrorMessage}");
+        writer.WriteLine("");
+        writer.WriteLine($"InternalErrorMessageStackTrace: {InternalErrorMessageStackTrace}");
+        writer.WriteLine("===\n");
+        writer.WriteLine($"SecondInternalErrorMessage: {SecondInternalErrorMessage}");
+        writer.WriteLine("");
+        writer.WriteLine($"SecondInternalErrorStackTrace: {SecondInternalErrorStackTrace}");
+        writer.WriteLine("============================\n");
+    }
+
+    private DynamicParameters GetDynamicParameters(
+        string CorolationId,
+        string AppName,
+        string AppUser,
+        string LoggingEntity,
+        string RequestDirection,
+        string RequestType,
+        string Operation,
+        string Path,
+        string URL,
+        string ReservedOne,
+        string ReservedTwo,
+        string MsgXML,
+        string MsgJSON,
+        string? ErrorCode,
+        bool IsError)
+    {
+        DynamicParameters parameters = new();
+        parameters.Add("CorolationId", CorolationId, DbType.String, ParameterDirection.Input);
+        parameters.Add("AppName", AppName, DbType.String, ParameterDirection.Input);
+        parameters.Add("AppUser", AppUser, DbType.String, ParameterDirection.Input);
+        parameters.Add("LoggingEntity", LoggingEntity, DbType.String, ParameterDirection.Input);
+        parameters.Add("RequestDirection", RequestDirection, DbType.String, ParameterDirection.Input);
+        parameters.Add("RequestType", RequestType, DbType.String, ParameterDirection.Input);
+        parameters.Add("Operation", Operation, DbType.String, ParameterDirection.Input);
+        parameters.Add("Path", Path, DbType.String, ParameterDirection.Input);
+        parameters.Add("URL", URL, DbType.String, ParameterDirection.Input);
+        parameters.Add("ReservedOne", ReservedOne, DbType.String, ParameterDirection.Input);
+        parameters.Add("ReservedTwo", ReservedTwo, DbType.String, ParameterDirection.Input);
+        parameters.Add("MsgXML", MsgXML, DbType.String, ParameterDirection.Input);
+        parameters.Add("MsgJSON", MsgJSON, DbType.String, ParameterDirection.Input);
+        if (IsError) parameters.Add("ErrorCode", ErrorCode, DbType.String, ParameterDirection.Input);
+        return parameters;
+    }
+
+    public class AppConfig
+    {
+        public string ConnectionString { get; init; } = string.Empty;
+        public string InfoLogSp { get; init; } = "usp_LogInfo";
+        public string ErrorLogSp { get; init; } = "usp_LogError";
+        public string InternalLogSp { get; init; } = "usp_LogInternal";
+        public string FileLogs { get; init; } = "InternalLogFallBack.txt";
+    }
+}
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|DAL/DAL.csproj>>>
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Dapper" Version="2.1.66" />
+      <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+    </ItemGroup>
+
+</Project>
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/appsettings.Development.json>>>
+{
+  "Urls": "https://localhost:7217",
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "AppConfig": {
+    "ConnectionString": "Data Source=DEV-SQL2016\\PERFAPP;Initial Catalog=Alterna.Logger;User ID=sasadmin;Password=sasadmin;TrustServerCertificate=True;",
+    "InfoLogSP": "usp_LogInfo",
+    "ErrorLogSP": "usp_LogError",
+    "InternalLogSP": "usp_LogInternal",
+    "FileLogs": "C:\\Logs\\InternalLogFallBack.txt",
+    "Masking": {
+      "Rules": [
+        { "Path": "**.CardNumber", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.GetRiskControlsByContract.ContractIdentifier", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.ClearPINAttempts.ContractIdentifier", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.GenerateCVV2.CardNumber", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.account_info.account_uri", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.account_info.account", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.SetCardStatus.ContractIdentifier", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.ActivateCard.ContractIdentifier", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "ContractIdentifier", "MaskChar": "*", "KeepLast": 4, "Operations": ["ReissueCard"] },
+        { "Path": "**.CARDISSUESGBNEWVIRTUALCARDREQUESTType.@id", "Replacement": "**********" },
+        { "Path": "**.CARDISSUEType.SGBCONTRACTNO", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.ReissueCardResult.NewCardNumber", "MaskChar": "*", "KeepLast": 4 },
+        { "Path": "**.file_Data_Base64", "Replacement": "**MASKED_BINARY_FILE**" },
+        { "Path": "**.fileWrapper.file.bytes", "Replacement": "**MASKED_BINARY_FILE**" }
+      ]
+    }
+  }
+}
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/appsettings.json>>>
+{
+  "Urls": "https://localhost:7217",
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "AppConfig": {
+    "ConnectionString": "Data Source=DEV-SQL2016\\PERFAPP;Initial Catalog=Alterna.Logger;User ID=sasadmin;Password=sasadmin;TrustServerCertificate=True;",
+    "InfoLogSP": "usp_LogInfo",
+    "ErrorLogSP": "usp_LogError",
+    "InternalLogSP": "usp_LogInternal",
+    "FileLogs": "C:\\Logs\\InternalLogFallBack.txt",
+    "Masking": {
+      "Rules": [
+        { "Path": "**.card.details.name", "Replacement": "***MASKED_DETAILS_NAME***" },
+        { "Path": "WSSOGEIBMBGETADDRESSResponse.ESGBGLOBALBBType.gESGBGLOBALBBDetailType.card.number", "MaskChar": "X", "KeepLast": 4 },
+        { "Path": "WSSOGEIBMBGETADDRESSResponse.ESGBGLOBALBBType.gESGBGLOBALBBDetailType.cards[*].cvv", "MaskChar": "~", "KeepLast": 1 },
+        { "Path": "**.cards[*].holder.name", "Replacement": "MASKED_HOLDER_NAME" },
+
+        { "Path": "password", "Replacement": "***", "Operations": ["PostTransfer", "Operation"] },
+        { "Path": "**.password", "Replacement": "***" },
+        { "Path": "token", "MaskChar": "$", "KeepLast": 100 },
+        { "Path": "**.@id", "Replacement": "**********" }
+      ]
+    }
+  }
+}
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/Logger.csproj>>>
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <AssemblyName>API</AssemblyName>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>false</InvariantGlobalization>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.2" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.0" />
+        <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="10.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\BLL\BLL.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Update="appsettings.Development.json">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
+</Project>
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/Masking_Rules.md>>>
+# Logger API – Payload Masking Rules
+
+This project supports masking sensitive data in **JSON** and **XML** payloads before they are logged to the database/file.  
+Masking is configured through `AppConfig:Masking:Rules` in `appsettings.json`.
+
+The goal is to allow teams to safely log payloads while preventing exposure of sensitive information (card numbers, CVV, tokens, passwords, IDs, etc.).
+
+---
+
+## Configuration Location
+
+All masking rules live under:
+
+```json
+"AppConfig": {
+"Masking": {
+"Rules": [ ... ]
+}
+}
+````
+
+---
+
+## Rule Format
+
+Each rule is a JSON object with a required `Path`, optional `Operations`, plus **one** masking mode.
+
+### Optional — Restrict a rule to specific operations (`Operations`)
+
+You can restrict a masking rule to only apply for certain request operations (based on the value of `request.Operation`).
+
+✅ Use:
+
+* `Operations`: an array of operation names
+
+Example:
+
+```json
+{ "Path": "ContractIdentifier", "KeepLast": 4, "MaskChar": "*", "Operations": ["SetCardStatus", "ActivateCard"] }
+```
+
+Notes:
+
+* If `Operations` is **missing** or an **empty array**, the rule applies to **all** operations.
+* Operation matching is **case-insensitive** and must match the operation name **exactly**.
+
+### Precedence (important)
+
+If you have:
+
+* a **generic rule** (no `Operations`) for the same `Path`, and
+* an **operation-specific rule** (with `Operations`) for that same `Path`
+
+Then:
+
+* when the request operation matches the operation-specific rule, the **operation-specific rule overrides**, and the generic rule for that `Path` will **not** be applied.
+
+---
+
+## Masking Modes (choose one)
+
+Each rule must use **exactly one** of the following modes:
+
+### Mode A — Full Replacement
+
+Use **`Replacement`** to replace the entire value.
+
+✅ Use:
+
+* `Path`
+* `Replacement`
+
+❌ Do **not** include:
+
+* `KeepLast`
+* `MaskChar`
+
+Example:
+
+```json
+{ "Path": "password", "Replacement": "***" }
+```
+
+---
+
+### Mode B — Keep Last N Characters
+
+Use **`KeepLast` + `MaskChar`** to keep the last N characters and mask the rest.
+
+✅ Use:
+
+* `Path`
+* `KeepLast`
+* `MaskChar`
+
+❌ Do **not** include:
+
+* `Replacement`
+
+Example:
+
+```json
+{ "Path": "**.card.number", "KeepLast": 4, "MaskChar": "*" }
+```
+
+Result example:
+
+* Original: `5111111111117809`
+* Masked: `************7809`
+
+> **Important:** Masking is applied **even if the input is shorter than `KeepLast`** (it will still be masked).
+
+---
+
+## Path Syntax
+
+Rules target fields using dot-separated paths with support for:
+
+* nested paths
+* arrays
+* match-anywhere prefix (`**.`)
+* XML attributes (`@`)
+
+### 1) Mask by Name Anywhere (Global Name Rule)
+
+If `Path` contains **no** dots (`.`) and **no** array tokens (`[]`), it is treated as:
+
+> “Mask any field/element with this name anywhere in the payload.”
+
+Example:
+
+```json
+{ "Path": "token", "Replacement": "***" }
+{ "Path": "password", "Replacement": "***" }
+```
+
+This masks:
+
+* any JSON property named `token` / `password` at any depth
+* any XML element `<token>` / `<password>` at any depth
+
+---
+
+### 2) Rooted/Nested Path
+
+Use dot notation to target a specific nested field:
+
+```json
+{ "Path": "A.B.C.password", "Replacement": "***" }
+```
+
+Only masks `password` under `A → B → C`.
+
+---
+
+### 3) Match Anywhere in the Tree with `**.`
+
+Prefix a path with `**.` to apply it from any depth.
+This is recommended when root wrappers differ between messages.
+
+Example:
+
+```json
+{ "Path": "**.card.details.name", "Replacement": "***" }
+{ "Path": "**.cards[*].holder.name", "Replacement": "***" }
+```
+
+Meaning:
+
+> “Find this path anywhere in the payload and mask it.”
+
+---
+
+### 4) Arrays with `[*]`
+
+Arrays are supported using `[*]`:
+
+```json
+{ "Path": "**.cards[*].cvv", "Replacement": "***" }
+```
+
+* **JSON**: masks all items inside the `cards` array
+* **XML**: repeated elements with the same name behave like array items
+
+---
+
+### 5) XML Attributes with `@`
+
+To mask **XML attributes**, use `@attributeName`.
+
+#### Mask a specific attribute on a specific element:
+
+```json
+{ "Path": "**.CARDISSUESGBNEWVIRTUALCARDREQUESTType.@id", "Replacement": "***" }
+```
+
+#### Mask an attribute anywhere:
+
+```json
+{ "Path": "**.@id", "Replacement": "***" }
+```
+
+Example input:
+
+```xml
+<CARDISSUESGBNEWVIRTUALCARDREQUESTType id="5111111111117809/TCIB.REG-123456">
+```
+
+Rule:
+
+```json
+{ "Path": "**.@id", "KeepLast": 4, "MaskChar": "*" }
+```
+
+Output:
+
+```xml
+<CARDISSUESGBNEWVIRTUALCARDREQUESTType id="************************3456">
+```
+
+> Notes:
+>
+> * `@` syntax is for **XML attributes** and will also mask **JSON properties** named like `@id`.
+> * Example JSON: `"CARDISSUESGBNEWVIRTUALCARDREQUESTType": { "@id": "5111111111117809/TCIB.REG-123456" }` → `@id` will be masked.
+
+---
+
+## Example appsettings.json
+
+```json
+{
+  "AppConfig": {
+    "Masking": {
+      "Rules": [
+        { "Path": "**.card.details.name", "Replacement": "***" },
+        { "Path": "**.cards[*].holder.name", "Replacement": "***" },
+        { "Path": "**.cards[*].cvv", "Replacement": "***" },
+
+        { "Path": "password", "Replacement": "***" },
+        { "Path": "token", "Replacement": "***" },
+
+        { "Path": "**.card.number", "KeepLast": 4, "MaskChar": "*" },
+        { "Path": "**.@id", "KeepLast": 4, "MaskChar": "*" },
+
+        { "Path": "ContractIdentifier", "KeepLast": 4, "MaskChar": "*", "Operations": ["SetCardStatus"] }
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Best Practices
+
+* Use `**.` when root object names vary between services/integrations.
+* Use global name rules (`"password"`, `"token"`, `"cvv"`) to ensure broad coverage.
+* Use `KeepLast` for identifiers where you still need partial visibility (card number last 4, transaction id suffix, etc.).
+* Use `Operations` when masking requirements differ by operation.
+
+---
+
+## Troubleshooting
+
+### “Only password/token are masked”
+
+If your rule uses a rooted path like `card.number` but your JSON has a wrapper root (e.g. `Response.card.number`), it won’t match unless:
+
+* you use the full rooted path, **or**
+* you prefix it with `**.` to match from anywhere.
+
+✅ Prefer:
+
+```json
+{ "Path": "**.card.number", "KeepLast": 4, "MaskChar": "*" }
+```
+
+### “My operation-specific rule isn’t applied”
+
+* Ensure `request.Operation` matches one of the values in `Operations` exactly (case-insensitive).
+* If you have both a generic rule and an operation-specific rule for the same `Path`, the operation-specific rule overrides the generic rule when it matches.
+
+---
+
+## Summary Cheat Sheet
+
+| Goal                                    | Example Path                                           |
+|-----------------------------------------|--------------------------------------------------------|
+| Mask by name anywhere                   | `password`                                             |
+| Mask nested field                       | `A.B.C.password`                                       |
+| Match anywhere                          | `**.card.details.name`                                 |
+| Mask all array items                    | `**.cards[*].cvv`                                      |
+| Mask XML attribute anywhere             | `**.@id`                                               |
+| Keep last digits                        | `**.card.number` + `KeepLast`                          |
+| Apply rule only for specific operations | `ContractIdentifier` + `Operations: ["SetCardStatus"]` |
+
+---
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/Program.cs>>>
+using System.Reflection;
+using BLL;
+using Newtonsoft.Json.Serialization;
+
+internal class Program
+{
+    private static void Main(string[] args)
+    {
+        // Detect if the app is running as a Windows service
+        var isWindowsService = !Environment.UserInteractive;
+
+        if (isWindowsService)
+        {
+            var pathToContentRoot = AppContext.BaseDirectory;
+            Directory.SetCurrentDirectory(pathToContentRoot);
+        }
+
+        var builder = WebApplication.CreateBuilder(args);
+
+        // Add the Windows service integration
+        builder.Host.UseWindowsService();
+
+        // The builder.Configuration is already set up and supports reloadOnChange by default
+        // Configure AppConfig to reload on changes
+        builder.Services.Configure<AppConfig>(builder.Configuration.GetSection("AppConfig"));
+
+        // Register BLL with Dependency Injection
+        builder.Services.AddScoped<BLL.BLL>();
+
+        // Configure Controllers with Newtonsoft.Json
+        builder.Services.AddControllers()
+            .AddNewtonsoftJson(options =>
+            {
+                options.SerializerSettings.ContractResolver = new DefaultContractResolver();
+            })
+            .AddJsonOptions(options => { options.JsonSerializerOptions.PropertyNamingPolicy = null; });
+
+        // Configure Swagger with XML comments and annotations
+        builder.Services.AddEndpointsApiExplorer();
+        builder.Services.AddSwaggerGen(c =>
+        {
+            // Set the comments path for the Swagger JSON and UI.
+            var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+            var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+            if (File.Exists(xmlPath)) c.IncludeXmlComments(xmlPath);
+
+            // Enable annotations (e.g., [SwaggerOperation], [SwaggerResponse])
+            c.EnableAnnotations();
+        });
+
+        // Configure CORS
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("DefaultCors", policyBuilder => policyBuilder
+                .AllowAnyOrigin()
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+        });
+
+        var app = builder.Build();
+
+        // Configure the HTTP request pipeline.
+        if (app.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
+
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Logger API V1");
+            c.RoutePrefix = string.Empty; // Set Swagger UI at the app's root
+        });
+
+        app.UseRouting();
+        app.UseCors("DefaultCors");
+        app.UseAuthorization();
+
+        app.MapControllers();
+
+        app.Run();
+    }
+}
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/Controllers/ValuesController.cs>>>
+using BLL;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
+
+namespace Logger.Controllers;
+
+/// <summary>
+///     API Controller responsible for handling logging operations.
+/// </summary>
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public class LoggerController : ControllerBase
+{
+    private readonly BLL.BLL _bll;
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="LoggerController" /> class.
+    /// </summary>
+    /// <param name="bll">An instance of the business logic layer.</param>
+    public LoggerController(BLL.BLL bll)
+    {
+        _bll = bll;
+    }
+
+    /// <summary>
+    ///     Logs the provided data into the database by executing a stored procedure.
+    /// </summary>
+    /// <param name="callProcedure">
+    ///     An instance of <see cref="ParamsCallProcedure" /> containing the parameters required to execute the logging
+    ///     procedure.
+    /// </param>
+    /// <response code="200">Log entry created successfully.</response>
+    /// <response code="400">Invalid input parameters.</response>
+    /// <response code="500">An unexpected error occurred while processing the log entry.</response>
+    [HttpPost("LogData")]
+    [Consumes("application/json")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [SwaggerOperation(
+        Summary = "Logs data into the database",
+        Description = "Executes a stored procedure to log the provided data into the database."
+    )]
+    public async Task<IActionResult> LogData([FromBody] ParamsCallProcedure callProcedure)
+    {
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        try
+        {
+            await _bll.CallProcedureAsync(callProcedure);
+            // Altered response to aid in debugging
+            return Ok(new { message = "Log entry created successfully.", dataReceived = callProcedure });
+        }
+        catch (Exception ex)
+        {
+            // Log the exception details as needed (e.g., to a file or monitoring system)
+            return StatusCode(500, new
+            {
+                error = $"An unexpected exception occurred.\n{ex.Message}",
+                // Including additional debug information
+                exception = ex.ToString()
+            });
+        }
+    }
+}
+<<<FILE_END>>>
+<<<FILE_START|TEXT|Logger/Properties/launchSettings.json>>>
+﻿{
+  "$schema": "http://json.schemastore.org/launchsettings.json",
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:24450",
+      "sslPort": 44323
+    }
+  },
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5192",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7217;http://localhost:5192",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|NLogUtil/NLogUtil.cs>>>
+﻿using System;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Runtime.CompilerServices;
+using System.Text;
+using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
+using NLog.Config;
+using NLog.Targets;
+
+namespace NLog
+{
+    /// <summary>
+    ///     This Package Is Used For Logging In SGBL Internal Projects.
+    /// </summary>
+    public static class NLogUtil
+    {
+        /// <summary>
+        ///     This Enum is to Select The Direction of your API Request.
+        /// </summary>
+        public enum RequestDirection
+        {
+            /// <summary>
+            ///     This Means That The Logged Object Is The Incoming Request From The API.
+            /// </summary>
+            Request,
+
+            /// <summary>
+            ///     This Means That The Code Execution Has Started And You Want To Log The Current Logic That The Code Is Executing.
+            /// </summary>
+            Processing,
+
+            /// <summary>
+            ///     This Means That The Code Execution Is Complete And You Are Logging The Response That Is Going To Be Returned By
+            ///     Your Code.
+            /// </summary>
+            Response
+        }
+
+        /// <summary>
+        ///     The Request Type Used In Your API.
+        /// </summary>
+        public enum RequestType
+        {
+            /// <summary>
+            ///     POST Requests Include Data In The Body Of The Request.
+            /// </summary>
+            POST,
+
+            /// <summary>
+            ///     GET Requests Append Data To The URL.
+            /// </summary>
+            GET,
+
+            /// <summary>
+            ///     PUT Requests Are Used To Update Or Create A Resource On The Server.
+            /// </summary>
+            PUT,
+
+            /// <summary>
+            ///     DELETE Requests Are Used To Request The Removal Or Deletion Of A Specified Resource On The Server.
+            /// </summary>
+            DELETE,
+
+            /// <summary>
+            ///     HEAD Requests Are Used To Request The Headers Of A Specified Resource Without The Actual Body Content.
+            /// </summary>
+            HEAD,
+
+            /// <summary>
+            ///     OPTIONS Requests Are Used To Request Information About The Communication Options Available For A Target Resource.
+            /// </summary>
+            OPTIONS,
+
+            /// <summary>
+            ///     You are Not Logging Inside An API And This is A Normal Function.
+            /// </summary>
+            NONE
+        }
+
+        private static readonly Logger OLogger;
+        private static readonly HttpClient OHttpClient = new HttpClient();
+        private static readonly IConfigurationSection OConfiguration;
+
+
+        static NLogUtil()
+        {
+            // Load configuration from appsettings.json
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", false, true);
+
+            OConfiguration = builder.Build().GetSection("NLogSettings");
+            // Read configuration values
+            int.TryParse(OConfiguration["NLog_MaxArchiveDays"], out var maxDays);
+            // Configure NLog
+            var config = new LoggingConfiguration();
+
+            var fileTarget = new FileTarget("LoggingFile")
+            {
+                FileName = OConfiguration["NLog_Location"] ?? "C:\\logs\\No NLog_Location.txt",
+                Layout =
+                    @"------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CORRELATIONID = ${event-properties:item=correlationId}
+DATE = ${longdate}
+LEVEL = ${uppercase:${level}}
+USERNAME = ${event-properties:item=userName}
+MESSAGE = ${message}
+LOGGER:
+Caller Path: ${event-properties:item=callerpath}
+Caller Member: ${event-properties:item=callermember}
+Caller Line: ${event-properties:item=callerline}
+${onexception:${newline}}${onexception:EXCEPTION String: ${exception:format=tostring}${newline}----${newline}}${onexception:EXCEPTION Message: ${exception:format=message}${newline}----${newline}}${onexception:EXCEPTION Trace: ${exception:format=StackTrace}${newline}}${newline}------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+                ArchiveEvery = FileArchivePeriod.Day,
+                KeepFileOpen = true,
+                MaxArchiveDays = maxDays
+            };
+
+            config.AddRule(
+                OConfiguration["NLog_LogLevel"] == "info" ? LogLevel.Info : LogLevel.Error,
+                LogLevel.Fatal,
+                fileTarget
+            );
+
+            LogManager.Configuration = config;
+            OLogger = LogManager.GetCurrentClassLogger();
+        }
+
+        /// <summary>
+        ///     This Function is Used to Log Any Object As Json Representation And The Log Level Of This Function Is Info.
+        ///     <example>
+        ///         <para>For Example:</para>
+        ///         <code>
+        /// NLogUtil.LogInfoJson(ANY OBJECT HERE, correlationInfo HERE);
+        /// </code>
+        ///     </example>
+        /// </summary>
+        /// <param name="json"> This Is Any Object You Wish To Log, It Will Be Converted To JSON</param>
+        /// <param name="correlationInfo">
+        ///     This is The Object Containing All Of The Repeated Information Such as Username And
+        ///     CorrelationID
+        /// </param>
+        /// <param name="callerPath">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerMember">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerLine">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        public static void LogInfoJson(object json,
+            CorrelationInfo correlationInfo,
+            [CallerFilePath] string? callerPath = "",
+            [CallerMemberName] string? callerMember = "",
+            [CallerLineNumber] int callerLine = 0)
+        {
+            var message = JsonConvert.SerializeObject(json, Formatting.Indented);
+            LogInfo(message, correlationInfo, callerPath, callerMember, callerLine);
+        }
+
+        /// <summary>
+        ///     This Function is Used to Log Any Text And The Log Level Of This Function Is Info.
+        ///     <example>
+        ///         <para>For Example:</para>
+        ///         <code>
+        /// NLogUtil.LogInfo(ANY TEXT HERE, correlationInfo HERE);
+        /// </code>
+        ///     </example>
+        /// </summary>
+        /// <param name="message"> This Is Any Text/Information You Wish To Log, It Must Be a String</param>
+        /// <param name="correlationInfo">
+        ///     This is The Object Containing All Of The Repeated Information Such as Username And
+        ///     CorrelationID
+        /// </param>
+        /// <param name="callerPath">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerMember">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerLine">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        public static void LogInfo(string message,
+            CorrelationInfo correlationInfo,
+            [CallerFilePath] string? callerPath = "",
+            [CallerMemberName] string? callerMember = "",
+            [CallerLineNumber] int callerLine = 0)
+        {
+            LogMessage(LogLevel.Info, message, correlationInfo, callerPath,
+                callerMember, callerLine);
+        }
+
+        /// <summary>
+        ///     This Function Is Used To Log Any Object As Json Representation And The Log Level Of This Function Is Error.
+        ///     <example>
+        ///         <para>For Example:</para>
+        ///         <code>
+        /// NLogUtil.LogErrorJson(ANY OBJECT HERE, correlationInfo HERE, ANY EXCEPTION HERE);
+        /// </code>
+        ///     </example>
+        /// </summary>
+        /// <param name="json"> This Is Any Object You Wish To Log, It Will Be Converted To JSON</param>
+        /// <param name="correlationInfo">
+        ///     This is The Object Containing All Of The Repeated Information Such as Username And
+        ///     CorrelationID
+        /// </param>
+        /// <param name="exception">
+        ///     This is The Exception That Was Thrown Before This Log. It Can Be Null If This is a
+        ///     user-generated issue that does not throw an exception
+        /// </param>
+        /// <param name="callerPath">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerMember">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerLine">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        public static void LogErrorJson(object json, CorrelationInfo correlationInfo,
+            Exception? exception = null,
+            [CallerFilePath] string? callerPath = "",
+            [CallerMemberName] string? callerMember = "",
+            [CallerLineNumber] int callerLine = 0)
+        {
+            var message = JsonConvert.SerializeObject(json, Formatting.Indented);
+            LogError(message, correlationInfo, exception, callerPath, callerMember, callerLine);
+        }
+
+        /// <summary>
+        ///     This Function is Used to Log Any Text And The Log Level Of This Function Is Error.
+        ///     <example>
+        ///         <para>For Example:</para>
+        ///         <code>
+        /// NLogUtil.LogError(ANY TEXT HERE, correlationInfo HERE, ANY EXCEPTION HERE);
+        /// </code>
+        ///     </example>
+        /// </summary>
+        /// <param name="message"> This Is Any Text/Error You Wish To Log, It Must Be a String</param>
+        /// <param name="correlationInfo">
+        ///     This is The Object Containing All Of The Repeated Information Such as Username And
+        ///     CorrelationID
+        /// </param>
+        /// <param name="exception">
+        ///     This is The Exception That Was Thrown Before This Log. It Can Be Null If This is a
+        ///     user-generated issue that does not throw an exception
+        /// </param>
+        /// <param name="callerPath">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerMember">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        /// <param name="callerLine">Where this call is happening DO NOT INPUT ANYTHING HERE</param>
+        public static void LogError(string message, CorrelationInfo correlationInfo,
+            Exception? exception = null,
+            [CallerFilePath] string? callerPath = "",
+            [CallerMemberName] string? callerMember = "",
+            [CallerLineNumber] int callerLine = 0)
+        {
+            LogMessage(LogLevel.Error, message, correlationInfo, callerPath,
+                callerMember, callerLine, exception);
+        }
+
+        private static void LogMessage(LogLevel level,
+            string message,
+            CorrelationInfo correlationInfo,
+            string? callerPath,
+            string? callerMember,
+            int callerLine,
+            Exception? exception = null)
+        {
+            OLogger.Properties["callerpath"] = callerPath;
+            OLogger.Properties["callermember"] = callerMember;
+            OLogger.Properties["callerline"] = callerLine;
+            OLogger.Properties["correlationId"] = correlationInfo.CorrelationId;
+            OLogger.Properties["userName"] = correlationInfo.UserName;
+
+            if (level == LogLevel.Error)
+            {
+                if (exception != null)
+                    OLogger.Error(exception, message);
+                else
+                    OLogger.Error(message);
+
+                if (OConfiguration["Is_DB_Log"] == "true")
+                    ExternalLog(level, message, correlationInfo, exception, callerPath, callerMember);
+            }
+            else
+            {
+                OLogger.Info(message);
+
+                if (OConfiguration["Is_DB_Log"] == "true" && OConfiguration["Is_DB_Log_Info"] == "true")
+                    ExternalLog(level, message, correlationInfo, exception, callerPath, callerMember);
+            }
+        }
+
+        private static async void ExternalLog(LogLevel level,
+            string message,
+            CorrelationInfo correlationInfo,
+            Exception? exception,
+            string? callerPath,
+            string? callerMember)
+        {
+            var loggerUrl = OConfiguration["LoggingApi"] ?? string.Empty;
+            if (string.IsNullOrEmpty(loggerUrl)) return;
+
+            var callProcedure = new ParamsCallProcedure
+            {
+                CorolationId = correlationInfo.CorrelationId,
+                AppUser = correlationInfo.UserName,
+                RequestDirection = correlationInfo.RDirection.ToString(),
+                RequestType = correlationInfo.RType.ToString(),
+                URL = correlationInfo.RequestURL,
+                IsError = level > LogLevel.Warn,
+                ErrorCode = correlationInfo.StatusCode.ToString(),
+                AppName = OConfiguration["Caller_App"] ?? "Invalid App Name",
+                LoggingEntity = "Alterna",
+                ReservedTwo = correlationInfo.Reserved,
+                Operation = callerMember ?? "Invalid Member",
+                Path = callerPath ?? "Invalid Path"
+            };
+
+            if (string.IsNullOrEmpty(callProcedure.CorolationId))
+                callProcedure.CorolationId = Guid.NewGuid().ToString();
+
+            if (string.IsNullOrEmpty(callProcedure.AppUser)) callProcedure.AppUser = "BadUser";
+
+            if (string.IsNullOrEmpty(message)) message = "N/A";
+
+            if (message.StartsWith("{") || message.StartsWith("["))
+            {
+                callProcedure.MsgJSON = message;
+                callProcedure.ReservedOne = "N/A";
+            }
+            else
+            {
+                callProcedure.ReservedOne = message;
+                callProcedure.MsgJSON = "N/A";
+            }
+
+            if (level == LogLevel.Error && exception != null)
+            {
+                if (callProcedure.MsgJSON.Equals("N/A"))
+                    callProcedure.MsgJSON = exception.StackTrace + "\r\n" + exception.Message;
+                else
+                    callProcedure.ReservedOne = exception.StackTrace + "\r\n" + exception.Message;
+            }
+
+            // Serialize the callProcedure object to JSON
+            var callProcedureJson = JsonConvert.SerializeObject(callProcedure, Formatting.Indented);
+
+            // Prepare the HTTP content
+            var content = new StringContent(callProcedureJson, Encoding.UTF8, "application/json");
+
+            // Send the POST request
+            await OHttpClient.PostAsync(loggerUrl, content);
+        }
+
+        /// <summary>
+        ///     Holds correlation information used in logging.
+        ///     <example>
+        ///         <para>For Example:</para>
+        ///         <code>
+        /// CorrelationInfo logInfo = new CorrelationInfo
+        /// {
+        ///     CorrelationId = "GUID IN THE BASE REQUEST",
+        ///     UserName = "USER IN THE BASE REQUEST",
+        ///     RDirection = NLogUtil.RequestDirection.Request,
+        ///     RequestURL = "THIS API NAME OR N/A",
+        ///     RType = NLogUtil.RequestType.POST,
+        ///     StatusCode = HttpStatusCode.OK
+        /// };
+        /// </code>
+        ///     </example>
+        /// </summary>
+        public class CorrelationInfo
+        {
+            /// <summary>
+            ///     Correlation ID In The Request Or New GUID.
+            /// </summary>
+            public string CorrelationId { get; set; } = string.Empty;
+
+            /// <summary>
+            ///     The User That Requested This API Call Can Be Gotten From The Base Request Or N/A If User Not Available.
+            /// </summary>
+            public string UserName { get; set; } = string.Empty;
+
+            /// <summary>
+            ///     The Final Path Of The API Call Can Be Found Under Route in an API Or The Namespace.Class.FunctionName if Internal.
+            /// </summary>
+            public string RequestURL { get; set; } = string.Empty;
+
+            /// <summary>
+            ///     The Status Of The Log. By Default it is OK as in no issues occurred, but can be replaced with the http status codes
+            ///     accordingly.
+            /// </summary>
+            public HttpStatusCode StatusCode { get; set; } = HttpStatusCode.OK;
+
+            /// <summary>
+            ///     The Direction of the Request as in it has just been received or is it being processed or is this the log before the
+            ///     return.
+            /// </summary>
+            public RequestDirection RDirection { get; set; } = RequestDirection.Request;
+
+            /// <summary>
+            ///     The Request Type as in POST, GET, NONE,... It is Set to POST By Default because this is what we use most in our
+            ///     APIs.
+            /// </summary>
+            public RequestType RType { get; set; } = RequestType.POST;
+
+            /// <summary>
+            ///     This Field Is Reserved For Extra Notes Or Special Logs.
+            /// </summary>
+            public string Reserved { get; set; } = "N/A";
+        }
+
+        /// <summary>
+        ///     A data structure used to send log information to an external logging service.
+        /// </summary>
+        private class ParamsCallProcedure
+        {
+            internal string CorolationId { get; set; } = string.Empty;
+            internal string AppName { get; set; } = string.Empty;
+            internal string AppUser { get; set; } = string.Empty;
+            internal string LoggingEntity { get; set; } = string.Empty;
+            internal string RequestDirection { get; set; } = "N/A";
+            internal string RequestType { get; set; } = "N/A";
+            internal string Operation { get; set; } = "N/A";
+            internal string Path { get; set; } = "N/A";
+            internal string URL { get; set; } = "N/A";
+            internal string ReservedOne { get; set; } = "N/A";
+            internal string ReservedTwo { get; set; } = "N/A";
+            internal string MsgXML { get; set; } = "N/A";
+            internal string MsgJSON { get; set; } = "N/A";
+            internal string? ErrorCode { get; set; }
+            internal bool IsError { get; set; }
+        }
+    }
+}
+
+<<<FILE_END>>>
+<<<FILE_START|TEXT|NLogUtil/NLogUtil.csproj>>>
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.1" />
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+      <PackageReference Include="NLog" Version="5.3.4" />
+      <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.1" />
+      <PackageReference Include="System.Net.Http" Version="4.3.4" />
+      <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.0" />
+    </ItemGroup>
+
+</Project>
+
+<<<FILE_END>>>
