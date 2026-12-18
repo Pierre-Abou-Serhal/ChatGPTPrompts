@@ -1,778 +1,306 @@
+# SGBL Loan API integration guide for Backbase
+
+Backbase calls four JSON endpoints through Oracle Service Bus (OSB). Import the [Backbase Postman collection](loan-backbase.postman_collection.json) for runnable requests and saved response examples.
+
+## Connection and call order
+
+Use the OSB base URL assigned to your environment. The Postman collection stores it in `BB_OSB_url` and defaults to `http://10.0.40.140:7303`. Send `Content-Type: application/json` and `Accept: application/json`.
+
+| Step | Method and path | What Backbase does |
+| --- | --- | --- |
+| 1 | `POST /Rest/loan/GetConfigurations` | Read the available loan types, currencies, and limits. |
+| 2 | `POST /Rest/loan/LoanSimulation` | Send the selected product and two simulation inputs. Save the returned `id` from the simulation the customer confirms. |
+| 3 | `POST /Rest/loan/LoanSubmission` | Send the customer's declared details and use that `id` as `simulationId`. |
+| 4 | `POST /Rest/loan/UploadLoanDocument` | After a successful submission, upload the salary certificate and any supporting files using the same `simulationId`. |
+
+Use the same customer identifiers throughout. In Postman, set `externalId` and `customerId` for your test customer, then set the `simulationId` variable from the successful simulation response before sending the last two requests.
+
+### Fields sent on every request
+
+| Field | JSON type | How to populate it |
+| --- | --- | --- |
+| `externalId` | String | The customer's external identifier for the SGBL integration. Take it from the customer context and keep it as a string, even if it contains only digits. |
+| `customerId` | String | The SGBL customer identifier for the same customer. Keep it as a string. |
+| `correlationId` | String | Generate a unique ID per request. The examples use UUIDs and the Postman requests generate them automatically. Record it with the response for troubleshooting. |
+| `platform` | String | The calling platform code. The Backbase examples use `LEAP`. |
+| `channel` | String | The channel code for the journey. The web examples use `WEB`. |
+
+## GetConfigurations
+
+Send the five shared fields. Use `data[].loanType` and `data[].currency[].name` to populate product and currency choices. Use the corresponding `options` for the selected pair.
+
+### Request
+
+```json
 {
-  "info": {
-    "_postman_id": "370aab05-18a7-4f50-a162-ecaee0c4bf26",
-    "name": "SGBL Loan API for Backbase (OSB)",
-    "description": "Backbase calls the four JSON endpoints under `/Rest/loan` through Oracle Service Bus (OSB).\n\n## Run in a test environment\n\n1. Set `BB_OSB_url` to the OSB origin with no trailing slash. Set `externalId` and `customerId` to the identifiers for the same test customer.\n2. Run GetConfigurations for available products and limits. Run LoanSimulation with one of the three input pairs shown in its saved examples.\n3. Copy the simulation response's `id` to the `simulationId` collection variable. Run LoanSubmission, then UploadLoanDocument with the **same simulation ID**.\n\nThe saved examples follow the OSB proxy definitions and use sample identifiers and matching request and response correlation IDs. The runnable requests generate a fresh correlation ID. A fallback example with a valid request illustrates an upstream or OSB failure that can occur independently of the request body.\n\n## Read the OSB response\n\nAll mapped examples use HTTP 200. Check `returnCode` in the JSON body and keep `correlationId` for troubleshooting.\n\n| returnCode | Outcome | returnDescription |\n| --- | --- | --- |\n| `0x0000` | Success | `Success` or null on document upload |\n| `0x0002` | Alterna business error | The message Alterna supplies with `baseResponse.httpStatusCode = 400` |\n| `0x0002` | OSB fallback | `Please Try Again Later` |\n\nGetConfigurations has the success and OSB fallback outcomes. The other three endpoints also map Alterna business errors.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
+  "externalId": "sample-external-id",
+  "customerId": "sample-customer-id",
+  "correlationId": "3f0e98b1-307d-4005-82c7-a28266ba3fe6",
+  "platform": "LEAP",
+  "channel": "WEB"
+}
+```
+
+### Success response
+
+The example shows the supplied configuration, which contains `PERSONAL` in `USD` and `LBP`. Read the available choices and limits from the response for your environment.
+
+```json
+{
+  "returnCode": "0x0000",
+  "returnDescription": "Success",
+  "correlationId": "3f0e98b1-307d-4005-82c7-a28266ba3fe6",
+  "data": [
     {
-      "key": "BB_OSB_url",
-      "value": "http://10.0.40.140:7303",
-      "type": "string",
-      "description": "OSB test origin without a trailing slash or /Rest/loan."
-    },
-    {
-      "key": "externalId",
-      "value": "",
-      "type": "string",
-      "description": "External ID of the test customer."
-    },
-    {
-      "key": "customerId",
-      "value": "",
-      "type": "string",
-      "description": "Customer ID of the same test customer."
-    },
-    {
-      "key": "simulationId",
-      "value": "0",
-      "type": "string",
-      "description": "Replace 0 with the numeric id returned by LoanSimulation for the active draft."
-    }
-  ],
-  "item": [
-    {
-      "name": "GetConfigurations",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"correlationId\": \"{{$guid}}\",\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
+      "loanType": "PERSONAL",
+      "currency": [
+        {
+          "name": "USD",
           "options": {
-            "raw": {
-              "language": "json"
-            }
+            "minLoanAmount": 1000,
+            "maxLoanAmount": 20000,
+            "minDuration": 6,
+            "maxDuration": 48,
+            "interestRate": 15.4,
+            "appFees": 100,
+            "ratioUSD": 25,
+            "ratioLBP": 15,
+            "lifeInsurance": false,
+            "minSalary": 1000,
+            "salaryMultiplier": 3,
+            "minAge": 18,
+            "maxAge": 60,
+            "repaymentDay": 10
           }
         },
-        "url": {
-          "raw": "{{BB_OSB_url}}/Rest/loan/GetConfigurations",
-          "host": [
-            "{{BB_OSB_url}}"
-          ],
-          "path": [
-            "Rest",
-            "loan",
-            "GetConfigurations"
-          ]
-        },
-        "description": "Fetch the configured loan types, currencies and limits before building the simulation request. The saved response shows the PERSONAL options for USD and LBP.\n\nOSB returns its generic error for every non-success result on this route."
-      },
-      "response": [
         {
-          "name": "0x0000 Success",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"3f0e98b1-307d-4005-82c7-a28266ba3fe6\",\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/GetConfigurations",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "GetConfigurations"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"3f0e98b1-307d-4005-82c7-a28266ba3fe6\",\n  \"data\": [\n    {\n      \"loanType\": \"PERSONAL\",\n      \"currency\": [\n        {\n          \"name\": \"USD\",\n          \"options\": {\n            \"minLoanAmount\": 1000,\n            \"maxLoanAmount\": 20000,\n            \"minDuration\": 6,\n            \"maxDuration\": 48,\n            \"interestRate\": 15.4,\n            \"appFees\": 100,\n            \"ratioUSD\": 25,\n            \"ratioLBP\": 15,\n            \"lifeInsurance\": false,\n            \"minSalary\": 1000,\n            \"salaryMultiplier\": 3,\n            \"minAge\": 18,\n            \"maxAge\": 60,\n            \"repaymentDay\": 10\n          }\n        },\n        {\n          \"name\": \"LBP\",\n          \"options\": {\n            \"minLoanAmount\": 1000,\n            \"maxLoanAmount\": 20000,\n            \"minDuration\": 6,\n            \"maxDuration\": 48,\n            \"interestRate\": 15.4,\n            \"appFees\": 100,\n            \"ratioUSD\": 25,\n            \"ratioLBP\": 15,\n            \"lifeInsurance\": false,\n            \"minSalary\": 1000,\n            \"salaryMultiplier\": 3,\n            \"minAge\": 18,\n            \"maxAge\": 60,\n            \"repaymentDay\": 10\n          }\n        }\n      ]\n    }\n  ]\n}"
-        },
-        {
-          "name": "0x0002 OSB fallback",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"d6f930e4-5146-4a54-bf10-3151e2b93bcf\",\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/GetConfigurations",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "GetConfigurations"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"Please Try Again Later\",\n  \"correlationId\": \"d6f930e4-5146-4a54-bf10-3151e2b93bcf\"\n}"
-        }
-      ]
-    },
-    {
-      "name": "LoanSimulation",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"correlationId\": \"{{$guid}}\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"loanAmount\": 10000,\n  \"duration\": 24,\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
+          "name": "LBP",
           "options": {
-            "raw": {
-              "language": "json"
-            }
+            "minLoanAmount": 1000,
+            "maxLoanAmount": 20000,
+            "minDuration": 6,
+            "maxDuration": 48,
+            "interestRate": 15.4,
+            "appFees": 100,
+            "ratioUSD": 25,
+            "ratioLBP": 15,
+            "lifeInsurance": false,
+            "minSalary": 1000,
+            "salaryMultiplier": 3,
+            "minAge": 18,
+            "maxAge": 60,
+            "repaymentDay": 10
           }
-        },
-        "url": {
-          "raw": "{{BB_OSB_url}}/Rest/loan/LoanSimulation",
-          "host": [
-            "{{BB_OSB_url}}"
-          ],
-          "path": [
-            "Rest",
-            "loan",
-            "LoanSimulation"
-          ]
-        },
-        "description": "Send exactly two of `loanAmount`, `duration` and `monthlyInstallment`. Omit the field you want Alterna to calculate. `loanAmount` must be a whole number and `duration` is in months. When you supply the amount and installment, Alterna rounds the calculated duration up to a whole month and recalculates the installment.\n\nThe three success examples show each input pair. Copy the returned `id` to `simulationId` before calling LoanSubmission or UploadLoanDocument for the same customer. OSB declares `id` and `duration` as integers and `loanAmount` and `monthlyInstallment` as decimals. The JSON examples represent all four fields as numbers.\n\nThe fallback example sends all three inputs, which produces an internal validation error in Alterna."
-      },
-      "response": [
-        {
-          "name": "0x0000 Success - Calculate monthly installment",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"a379ce2f-620c-46da-9fed-a155047d270a\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"loanAmount\": 10000,\n  \"duration\": 24,\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSimulation",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSimulation"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"a379ce2f-620c-46da-9fed-a155047d270a\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": 42,\n  \"loanAmount\": 10000.0,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77\n}"
-        },
-        {
-          "name": "0x0000 Success - Calculate duration",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"a8c3cf7b-592b-4cdd-8a75-a6f3a8fb2ce7\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"loanAmount\": 10000,\n  \"monthlyInstallment\": 486.77,\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSimulation",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSimulation"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"a8c3cf7b-592b-4cdd-8a75-a6f3a8fb2ce7\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": 42,\n  \"loanAmount\": 10000.0,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77\n}"
-        },
-        {
-          "name": "0x0000 Success - Calculate loan amount",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"cd1937c6-3228-48f9-9217-29cf7e1eaa0d\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77,\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSimulation",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSimulation"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"cd1937c6-3228-48f9-9217-29cf7e1eaa0d\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": 42,\n  \"loanAmount\": 10000.02,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77\n}"
-        },
-        {
-          "name": "0x0002 Alterna 400 - Duration outside configured range",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"9a5ecf81-9dc6-459d-a8ad-e13848c3fd4b\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"loanAmount\": 10000,\n  \"duration\": 60,\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSimulation",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSimulation"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"Loan duration must be between 6 and 48 months.\",\n  \"correlationId\": \"9a5ecf81-9dc6-459d-a8ad-e13848c3fd4b\"\n}"
-        },
-        {
-          "name": "0x0002 OSB fallback",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"e3f51bd8-c389-4931-a255-f62dcd7eedeb\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"loanAmount\": 10000,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77,\n  \"platform\": \"LEAP\",\n  \"channel\": \"WEB\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSimulation",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSimulation"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"Please Try Again Later\",\n  \"correlationId\": \"e3f51bd8-c389-4931-a255-f62dcd7eedeb\"\n}"
-        }
-      ]
-    },
-    {
-      "name": "LoanSubmission",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"correlationId\": \"{{$guid}}\",\n  \"employmentStartDate\": \"2020-01-15\",\n  \"isDomiciliated\": \"YES\",\n  \"loanPurpose\": \"Home renovation\",\n  \"profession\": \"Software developer\",\n  \"salaryUSD\": 6000,\n  \"simulationId\": {{simulationId}},\n  \"landLineNumber\": \"01000000\",\n  \"salaryLBP\": 0,\n  \"otherIncomeUSD\": 0,\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{BB_OSB_url}}/Rest/loan/LoanSubmission",
-          "host": [
-            "{{BB_OSB_url}}"
-          ],
-          "path": [
-            "Rest",
-            "loan",
-            "LoanSubmission"
-          ]
-        },
-        "description": "Use the ID of the same customer's active draft simulation. The example assumes an eligible test customer and uses the USD 10,000 simulation over 24 months. Provide `employmentStartDate` as `YYYY-MM-DD` and send `YES` or `NO` for `isDomiciliated`.\n\nThe OSB response field is spelled `intersetRate` and can be null with the current mapping. Keep the simulation ID for the document upload step."
-      },
-      "response": [
-        {
-          "name": "0x0000 Success",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"c0c0b73f-6f06-4c42-b241-3a447d571c59\",\n  \"employmentStartDate\": \"2020-01-15\",\n  \"isDomiciliated\": \"YES\",\n  \"loanPurpose\": \"Home renovation\",\n  \"profession\": \"Software developer\",\n  \"salaryUSD\": 6000,\n  \"simulationId\": 42,\n  \"landLineNumber\": \"01000000\",\n  \"salaryLBP\": 0,\n  \"otherIncomeUSD\": 0,\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSubmission",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSubmission"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"c0c0b73f-6f06-4c42-b241-3a447d571c59\",\n  \"submissionId\": \"101\",\n  \"loanAmount\": 10000,\n  \"apr\": 16.43,\n  \"intersetRate\": null,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77,\n  \"totalRepayment\": 11682.46,\n  \"applicationFees\": 100\n}"
-        },
-        {
-          "name": "0x0002 Alterna 400 - Salary not domiciliated",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"2aba592e-79d1-4b64-be72-c10073300f9c\",\n  \"employmentStartDate\": \"2020-01-15\",\n  \"isDomiciliated\": \"NO\",\n  \"loanPurpose\": \"Home renovation\",\n  \"profession\": \"Software developer\",\n  \"salaryUSD\": 6000,\n  \"simulationId\": 42,\n  \"landLineNumber\": \"01000000\",\n  \"salaryLBP\": 0,\n  \"otherIncomeUSD\": 0,\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSubmission",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSubmission"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"Your request cannot be processed. For more information, you may contact us at 1674.\",\n  \"correlationId\": \"2aba592e-79d1-4b64-be72-c10073300f9c\"\n}"
-        },
-        {
-          "name": "0x0002 OSB fallback",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"correlationId\": \"c9589744-35c2-4b74-a1b8-2cb27c77cd85\",\n  \"employmentStartDate\": \"2020-01-15\",\n  \"isDomiciliated\": \"YES\",\n  \"loanPurpose\": \"Home renovation\",\n  \"profession\": \"Software developer\",\n  \"salaryUSD\": 6000,\n  \"simulationId\": 42,\n  \"landLineNumber\": \"01000000\",\n  \"salaryLBP\": 0,\n  \"otherIncomeUSD\": 0,\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/LoanSubmission",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "LoanSubmission"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"Please Try Again Later\",\n  \"correlationId\": \"c9589744-35c2-4b74-a1b8-2cb27c77cd85\"\n}"
-        }
-      ]
-    },
-    {
-      "name": "UploadLoanDocument",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"externalId\": \"{{externalId}}\",\n  \"customerId\": \"{{customerId}}\",\n  \"simulationId\": {{simulationId}},\n  \"correlationId\": \"{{$guid}}\",\n  \"documents\": [\n    {\n      \"documentType\": \"SALARY_CERTIFICATE\",\n      \"fileName\": \"sample-salary-certificate.pdf\",\n      \"fileType\": \"pdf\",\n      \"fileSize\": \"606\",\n      \"fileData\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzNjAgMTQ0XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNjMgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiAzNiAxMDAgVGQgKFNhbXBsZSBkb2N1bWVudCBmb3IgT1NCIHRlc3RpbmcpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjMKJSVFT0YK\"\n    }\n  ],\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{BB_OSB_url}}/Rest/loan/UploadLoanDocument",
-          "host": [
-            "{{BB_OSB_url}}"
-          ],
-          "path": [
-            "Rest",
-            "loan",
-            "UploadLoanDocument"
-          ]
-        },
-        "description": "After a successful LoanSubmission, upload files using the same `simulationId`. Include at least one `SALARY_CERTIFICATE`. Use `OTHER` for supporting documents. Send raw Base64 in `fileData` and the decoded byte length as a string in `fileSize`. The sample PDF contains only test text.\n\nThe file-validation example uses a 10 MB total upload limit. The limit can vary by environment. On success, rely on `returnCode`. `returnDescription` can be null."
-      },
-      "response": [
-        {
-          "name": "0x0000 Success",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"simulationId\": 42,\n  \"correlationId\": \"681ad19a-83df-4e9b-9cd6-68ad451e76d5\",\n  \"documents\": [\n    {\n      \"documentType\": \"SALARY_CERTIFICATE\",\n      \"fileName\": \"sample-salary-certificate.pdf\",\n      \"fileType\": \"pdf\",\n      \"fileSize\": \"606\",\n      \"fileData\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzNjAgMTQ0XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNjMgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiAzNiAxMDAgVGQgKFNhbXBsZSBkb2N1bWVudCBmb3IgT1NCIHRlc3RpbmcpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjMKJSVFT0YK\"\n    }\n  ],\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/UploadLoanDocument",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "UploadLoanDocument"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": null,\n  \"correlationId\": \"681ad19a-83df-4e9b-9cd6-68ad451e76d5\"\n}"
-        },
-        {
-          "name": "0x0002 Alterna 400 - Salary certificate missing",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"simulationId\": 42,\n  \"correlationId\": \"65ecf154-0452-44fe-82a5-6a628e872df4\",\n  \"documents\": [\n    {\n      \"documentType\": \"OTHER\",\n      \"fileName\": \"sample-other.pdf\",\n      \"fileType\": \"pdf\",\n      \"fileSize\": \"606\",\n      \"fileData\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzNjAgMTQ0XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNjMgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiAzNiAxMDAgVGQgKFNhbXBsZSBkb2N1bWVudCBmb3IgT1NCIHRlc3RpbmcpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjMKJSVFT0YK\"\n    }\n  ],\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/UploadLoanDocument",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "UploadLoanDocument"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"The salary certificate is mandatory.\",\n  \"correlationId\": \"65ecf154-0452-44fe-82a5-6a628e872df4\"\n}"
-        },
-        {
-          "name": "0x0002 Alterna 400 - File type does not match file content",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"simulationId\": 42,\n  \"correlationId\": \"d31d08fc-b14b-4b5a-9ba6-b363fd2d90f5\",\n  \"documents\": [\n    {\n      \"documentType\": \"SALARY_CERTIFICATE\",\n      \"fileName\": \"sample-salary-certificate.jpg\",\n      \"fileType\": \"jpg\",\n      \"fileSize\": \"606\",\n      \"fileData\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzNjAgMTQ0XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNjMgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiAzNiAxMDAgVGQgKFNhbXBsZSBkb2N1bWVudCBmb3IgT1NCIHRlc3RpbmcpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjMKJSVFT0YK\"\n    }\n  ],\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/UploadLoanDocument",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "UploadLoanDocument"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"The file must be PDF, JPG, DOC or PNG and must not exceed in total 10 MB.\",\n  \"correlationId\": \"d31d08fc-b14b-4b5a-9ba6-b363fd2d90f5\"\n}"
-        },
-        {
-          "name": "0x0002 OSB fallback",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"externalId\": \"sample-external-id\",\n  \"customerId\": \"sample-customer-id\",\n  \"simulationId\": 42,\n  \"correlationId\": \"2811d7c6-2962-4abc-88ce-576b148d3ef9\",\n  \"documents\": [\n    {\n      \"documentType\": \"SALARY_CERTIFICATE\",\n      \"fileName\": \"sample-salary-certificate.pdf\",\n      \"fileType\": \"pdf\",\n      \"fileSize\": \"606\",\n      \"fileData\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9Db3VudCAxIC9LaWRzIFszIDAgUl0gPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzNjAgMTQ0XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNjMgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiAzNiAxMDAgVGQgKFNhbXBsZSBkb2N1bWVudCBmb3IgT1NCIHRlc3RpbmcpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzMTEgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjMKJSVFT0YK\"\n    }\n  ],\n  \"channel\": \"WEB\",\n  \"platform\": \"LEAP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{BB_OSB_url}}/Rest/loan/UploadLoanDocument",
-              "host": [
-                "{{BB_OSB_url}}"
-              ],
-              "path": [
-                "Rest",
-                "loan",
-                "UploadLoanDocument"
-              ]
-            }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "Content-Type",
-              "value": "application/json; charset=utf-8"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0002\",\n  \"returnDescription\": \"Please Try Again Later\",\n  \"correlationId\": \"2811d7c6-2962-4abc-88ce-576b148d3ef9\"\n}"
         }
       ]
     }
   ]
 }
+```
+
+| Configuration fields | Meaning |
+| --- | --- |
+| `minLoanAmount`, `maxLoanAmount` | Allowed loan amount range in the selected currency. |
+| `minDuration`, `maxDuration` | Allowed term range in months. |
+| `interestRate`, `appFees` | Configured annual interest rate as a percentage and application fee amount. A rate of `15.4` means 15.4%. |
+| `minSalary`, `salaryMultiplier` | Minimum monthly salary in USD equivalent and the multiplier used to calculate the salary-based loan amount limit. |
+| `ratioUSD`, `ratioLBP` | Maximum installment as a percentage of qualifying salary. Alterna uses `ratioUSD` when a USD salary is declared and `ratioLBP` for LBP-only salary. |
+| `minAge`, `maxAge` | Customer age limits. Alterna also applies the maximum age at loan maturity. |
+| `lifeInsurance`, `repaymentDay` | Configured life-insurance flag and day of the month for repayment. |
+
+## LoanSimulation
+
+In addition to the shared fields, send the product and currency selected from GetConfigurations. **Send exactly two of `loanAmount`, `duration`, and `monthlyInstallment`. Omit the field to be calculated.**
+
+| Field | JSON type | How to populate it |
+| --- | --- | --- |
+| `loanType` | String | Use the selected `data[].loanType`, for example `PERSONAL`. |
+| `currency` | String | Use the selected `data[].currency[].name`, for example `USD`. |
+| `loanAmount` | Number | Principal in the selected currency. When supplied, send a whole number within the configured limits. |
+| `duration` | Integer | Term in months. When supplied, send a whole number within the configured limits. |
+| `monthlyInstallment` | Number | Positive monthly payment in the selected currency. It may include decimals. |
+
+| What Backbase wants to calculate | Send these two fields | Example result |
+| --- | --- | --- |
+| Monthly installment | `"loanAmount": 10000` and `"duration": 24` | `monthlyInstallment: 486.77` |
+| Duration | `"loanAmount": 10000` and `"monthlyInstallment": 486.77` | `duration: 24` |
+| Loan amount | `"duration": 24` and `"monthlyInstallment": 486.77` | `loanAmount: 10000.02` |
+
+When calculating duration, Alterna rounds up to a whole month and recalculates the installment for that term. Use the values in the response when displaying the result. A new simulation can update the existing draft for the same customer and loan type.
+
+### Request to calculate the monthly installment
+
+```json
+{
+  "externalId": "sample-external-id",
+  "customerId": "sample-customer-id",
+  "correlationId": "a379ce2f-620c-46da-9fed-a155047d270a",
+  "currency": "USD",
+  "loanType": "PERSONAL",
+  "loanAmount": 10000,
+  "duration": 24,
+  "platform": "LEAP",
+  "channel": "WEB"
+}
+```
+
+### Success response
+
+```json
+{
+  "returnCode": "0x0000",
+  "returnDescription": "Success",
+  "correlationId": "a379ce2f-620c-46da-9fed-a155047d270a",
+  "currency": "USD",
+  "loanType": "PERSONAL",
+  "id": 42,
+  "loanAmount": 10000.0,
+  "duration": 24,
+  "monthlyInstallment": 486.77
+}
+```
+
+The OSB schema defines `id` and `duration` as integers and `loanAmount` and `monthlyInstallment` as decimal numbers. Use `id` as `simulationId` in LoanSubmission and UploadLoanDocument.
+
+## LoanSubmission
+
+Submit the customer details against the active draft from the selected LoanSimulation result. Include the shared fields, `simulationId`, and the customer and employment details below.
+
+| Field | JSON type | How to populate it |
+| --- | --- | --- |
+| `simulationId` | Integer | Copy `id` from the confirmed simulation. The draft must belong to the same `customerId` and `externalId`. |
+| `employmentStartDate` | String | Customer's employment start date in `YYYY-MM-DD` format. |
+| `isDomiciliated` | String | Send `YES` for a domiciliated salary or `NO` for a non-domiciliated salary. The supplied backend also accepts `MAYBE` and proceeds to the other eligibility checks. |
+| `loanPurpose` | String | Customer's stated purpose. Provide a non-empty value of up to 50 characters. |
+| `profession` | String | Customer's profession. Provide a non-empty value of up to 50 characters. |
+| `landLineNumber` | String | Customer's landline number, up to 50 characters. Keep it as a string to preserve leading zeros. |
+| `salaryUSD` | Number | Declared monthly salary in USD. Send `0` when the customer has no USD salary. |
+| `salaryLBP` | Number | Declared monthly salary in LBP. Send `0` when the customer has no LBP salary. |
+| `otherIncomeUSD` | Number | Declared other income in USD. Send `0` when there is no other income to declare. |
+
+The request schema makes the three income fields optional. Send `0` for unused amounts as shown below. Salary and other income amounts must be non-negative, and at least one salary must be greater than zero.
+
+### Request
+
+```json
+{
+  "externalId": "sample-external-id",
+  "customerId": "sample-customer-id",
+  "correlationId": "c0c0b73f-6f06-4c42-b241-3a447d571c59",
+  "employmentStartDate": "2020-01-15",
+  "isDomiciliated": "YES",
+  "loanPurpose": "Home renovation",
+  "profession": "Software developer",
+  "salaryUSD": 6000,
+  "simulationId": 42,
+  "landLineNumber": "01000000",
+  "salaryLBP": 0,
+  "otherIncomeUSD": 0,
+  "channel": "WEB",
+  "platform": "LEAP"
+}
+```
+
+### Success response
+
+```json
+{
+  "returnCode": "0x0000",
+  "returnDescription": "Success",
+  "correlationId": "c0c0b73f-6f06-4c42-b241-3a447d571c59",
+  "submissionId": "101",
+  "loanAmount": 10000,
+  "apr": 16.43,
+  "intersetRate": null,
+  "duration": 24,
+  "monthlyInstallment": 486.77,
+  "totalRepayment": 11682.46,
+  "applicationFees": 100
+}
+```
+
+`submissionId` is a string identifying the submission. Continue to document upload using the simulation ID. `apr` is an annual percentage rate, `duration` is in months, and the monetary values are in the simulation currency. `totalRepayment` is the total of the scheduled installments. `applicationFees` is returned separately. The OSB field is spelled `intersetRate`, and the current mapping can leave it null.
+
+### Non-domiciliated salary
+
+The supplied Alterna code rejects `"isDomiciliated": "NO"` with `0x0002` and the message shown below. During integration testing, confirm this case in the target OSB environment. A deployed test returned `0x0000` for `NO`, so the rejection remains pending verification on that deployment.
+
+```json
+{
+  "returnCode": "0x0002",
+  "returnDescription": "Your request cannot be processed. For more information, you may contact us at 1674.",
+  "correlationId": "2aba592e-79d1-4b64-be72-c10073300f9c"
+}
+```
+
+## UploadLoanDocument
+
+Send this request after a successful LoanSubmission. Include the shared fields, the integer `simulationId`, and a `documents` array containing at least one `SALARY_CERTIFICATE`. Include supporting files as `OTHER`.
+
+| Field in `documents[]` | JSON type | How to populate it |
+| --- | --- | --- |
+| `documentType` | String | Use `SALARY_CERTIFICATE` for the mandatory salary certificate or `OTHER` for a supporting file. |
+| `fileName` | String | Use a filename such as `salary-certificate.pdf`. Send the name without directory components. |
+| `fileType` | String | Use the extension without the leading dot. The supplied backend accepts `pdf`, `jpg`, `jpeg`, `png`, `doc`, and `docx` and checks that the file contents match the declared type. |
+| `fileSize` | String | Send the original file length in bytes as a decimal string, for example `"606"`. Calculate it before Base64 encoding. |
+| `fileData` | String | Base64-encode the file bytes and send the encoded data without a `data:` URL prefix. |
+
+The file size limit applies to all files in the request combined, measured before Base64 encoding. The supplied configuration allows 10 MB in total. Use the limit for your target environment.
+
+### Request
+
+Replace `BASE64_ENCODED_FILE_BYTES` and `fileSize` with values for the actual file. The Postman collection contains a complete sample PDF.
+
+```json
+{
+  "externalId": "sample-external-id",
+  "customerId": "sample-customer-id",
+  "simulationId": 42,
+  "correlationId": "681ad19a-83df-4e9b-9cd6-68ad451e76d5",
+  "documents": [
+    {
+      "documentType": "SALARY_CERTIFICATE",
+      "fileName": "sample-salary-certificate.pdf",
+      "fileType": "pdf",
+      "fileSize": "606",
+      "fileData": "BASE64_ENCODED_FILE_BYTES"
+    }
+  ],
+  "channel": "WEB",
+  "platform": "LEAP"
+}
+```
+
+### Success response
+
+```json
+{
+  "returnCode": "0x0000",
+  "returnDescription": null,
+  "correlationId": "681ad19a-83df-4e9b-9cd6-68ad451e76d5"
+}
+```
+
+A successful upload can have a null `returnDescription`. Use `returnCode` to determine the result.
+
+## Handling responses
+
+The mapped OSB responses shown in this guide use HTTP `200`. Read the application result from `returnCode` inside the JSON body.
+
+| `returnCode` | `returnDescription` | How Backbase handles it |
+| --- | --- | --- |
+| `0x0000` | `Success` or null on document upload | Proceed to the next step or show confirmation. |
+| `0x0002` | Business message supplied by Alterna | Show the returned message and keep the customer at the current step. This mapping applies to LoanSimulation, LoanSubmission, and UploadLoanDocument when Alterna's `baseResponse.httpStatusCode` is `400`. |
+| `0x0002` | `Please Try Again Later` | Show the generic failure message and retain the `correlationId` for support. OSB uses this for failures outside the mapped Alterna business-error branch. GetConfigurations uses this fallback for all mapped failures. |
+
+Representative business messages from the supplied configuration and code include `Loan duration must be between 6 and 48 months.` and `The salary certificate is mandatory.` The description may change with the configuration or validation result. If HTTP is outside the successful range or the expected response envelope is missing, handle it as an integration failure.
+
+### Generic OSB failure response
+
+```json
+{
+  "returnCode": "0x0002",
+  "returnDescription": "Please Try Again Later",
+  "correlationId": "d6f930e4-5146-4a54-bf10-3151e2b93bcf"
+}
+```
