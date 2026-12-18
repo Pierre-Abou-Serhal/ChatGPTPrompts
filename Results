@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "370aab05-18a7-4f50-a162-ecaee0c4bf26",
     "name": "SGBL Loan API for Backbase (OSB)",
-    "description": "Backbase calls the four JSON endpoints under `/Rest/loan` through Oracle Service Bus (OSB).\n\n## Run in a test environment\n\n1. Set `BB_OSB_url` to the OSB origin with no trailing slash. Set `externalId` and `customerId` to the identifiers for the same test customer.\n2. Run GetConfigurations for available products and limits. Run LoanSimulation with one of the three input pairs shown in its saved examples.\n3. Copy the simulation response's `id` to the `simulationId` collection variable. Run LoanSubmission, then UploadLoanDocument with the **same simulation ID**.\n\nThe saved examples use sample identifiers and matching request and response correlation IDs. The runnable requests generate a fresh correlation ID. A fallback example with a valid request illustrates an upstream or OSB failure that can occur independently of the request body.\n\n## Read the OSB response\n\nAll mapped examples use HTTP 200. Check `returnCode` in the JSON body and keep `correlationId` for troubleshooting.\n\n| returnCode | Outcome | returnDescription |\n| --- | --- | --- |\n| `0x0000` | Success | `Success` or null on document upload |\n| `0x0002` | Alterna business error | The message Alterna supplies with `baseResponse.httpStatusCode = 400` |\n| `0x0002` | OSB fallback | `Please Try Again Later` |\n\nGetConfigurations has the success and OSB fallback outcomes. The other three endpoints also map Alterna business errors.",
+    "description": "Backbase calls the four JSON endpoints under `/Rest/loan` through Oracle Service Bus (OSB).\n\n## Run in a test environment\n\n1. Set `BB_OSB_url` to the OSB origin with no trailing slash. Set `externalId` and `customerId` to the identifiers for the same test customer.\n2. Run GetConfigurations for available products and limits. Run LoanSimulation with one of the three input pairs shown in its saved examples.\n3. Copy the simulation response's `id` to the `simulationId` collection variable. Run LoanSubmission, then UploadLoanDocument with the **same simulation ID**.\n\nThe saved examples follow the OSB proxy definitions and use sample identifiers and matching request and response correlation IDs. The runnable requests generate a fresh correlation ID. A fallback example with a valid request illustrates an upstream or OSB failure that can occur independently of the request body.\n\n## Read the OSB response\n\nAll mapped examples use HTTP 200. Check `returnCode` in the JSON body and keep `correlationId` for troubleshooting.\n\n| returnCode | Outcome | returnDescription |\n| --- | --- | --- |\n| `0x0000` | Success | `Success` or null on document upload |\n| `0x0002` | Alterna business error | The message Alterna supplies with `baseResponse.httpStatusCode = 400` |\n| `0x0002` | OSB fallback | `Please Try Again Later` |\n\nGetConfigurations has the success and OSB fallback outcomes. The other three endpoints also map Alterna business errors.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "BB_OSB_url",
-      "value": "https://osb.example.invalid",
+      "value": "http://10.0.40.140:7303",
       "type": "string",
       "description": "OSB test origin without a trailing slash or /Rest/loan."
     },
@@ -183,7 +183,7 @@
             "LoanSimulation"
           ]
         },
-        "description": "Send exactly two of `loanAmount`, `duration` and `monthlyInstallment`. Omit the field you want Alterna to calculate. `loanAmount` must be a whole number and `duration` is in months. When you supply the amount and installment, Alterna rounds the calculated duration up to a whole month and recalculates the installment.\n\nThe three success examples show each input pair. Copy the returned `id` to `simulationId` before calling LoanSubmission or UploadLoanDocument for the same customer. The examples preserve the string values for `id`, `loanAmount`, `duration` and `monthlyInstallment` from the previous collection. The OSB XSD declares these as numeric, so check the JSON types emitted by your test proxy.\n\nThe fallback example sends all three inputs, which produces an internal validation error in Alterna."
+        "description": "Send exactly two of `loanAmount`, `duration` and `monthlyInstallment`. Omit the field you want Alterna to calculate. `loanAmount` must be a whole number and `duration` is in months. When you supply the amount and installment, Alterna rounds the calculated duration up to a whole month and recalculates the installment.\n\nThe three success examples show each input pair. Copy the returned `id` to `simulationId` before calling LoanSubmission or UploadLoanDocument for the same customer. OSB declares `id` and `duration` as integers and `loanAmount` and `monthlyInstallment` as decimals. The JSON examples represent all four fields as numbers.\n\nThe fallback example sends all three inputs, which produces an internal validation error in Alterna."
       },
       "response": [
         {
@@ -227,7 +227,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"a379ce2f-620c-46da-9fed-a155047d270a\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": \"42\",\n  \"loanAmount\": \"10000.0\",\n  \"duration\": \"24\",\n  \"monthlyInstallment\": \"486.77\"\n}"
+          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"a379ce2f-620c-46da-9fed-a155047d270a\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": 42,\n  \"loanAmount\": 10000.0,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77\n}"
         },
         {
           "name": "0x0000 Success - Calculate duration",
@@ -270,7 +270,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"a8c3cf7b-592b-4cdd-8a75-a6f3a8fb2ce7\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": \"42\",\n  \"loanAmount\": \"10000.0\",\n  \"duration\": \"24\",\n  \"monthlyInstallment\": \"486.77\"\n}"
+          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"a8c3cf7b-592b-4cdd-8a75-a6f3a8fb2ce7\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": 42,\n  \"loanAmount\": 10000.0,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77\n}"
         },
         {
           "name": "0x0000 Success - Calculate loan amount",
@@ -313,7 +313,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"cd1937c6-3228-48f9-9217-29cf7e1eaa0d\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": \"42\",\n  \"loanAmount\": \"10000.02\",\n  \"duration\": \"24\",\n  \"monthlyInstallment\": \"486.77\"\n}"
+          "body": "{\n  \"returnCode\": \"0x0000\",\n  \"returnDescription\": \"Success\",\n  \"correlationId\": \"cd1937c6-3228-48f9-9217-29cf7e1eaa0d\",\n  \"currency\": \"USD\",\n  \"loanType\": \"PERSONAL\",\n  \"id\": 42,\n  \"loanAmount\": 10000.02,\n  \"duration\": 24,\n  \"monthlyInstallment\": 486.77\n}"
         },
         {
           "name": "0x0002 Alterna 400 - Duration outside configured range",
